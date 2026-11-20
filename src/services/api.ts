@@ -25,17 +25,13 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   return data as T;
 }
 
-export interface LoginResponse {
+export interface AuthResponse {
   token: string;
   id: number;
-  firstName: string;
-  email: string;
-}
-
-export interface RegisterResponse {
-  token: string;
-  id: number;
-  firstName: string;
+  phone: string;
+  firstName?: string;
+  lastName?: string;
+  email?: string;
 }
 
 export interface StorageUnit {
@@ -52,22 +48,37 @@ export interface StorageUnit {
   isPublished: boolean;
 }
 
-export function login(email: string, password: string) {
-  return request<LoginResponse>('/clients/login', {
+// Авторизация по телефону и паролю
+export function login(phone: string, password: string) {
+  return request<AuthResponse>('/clients/login', {
     method: 'POST',
-    body: JSON.stringify({email, password}),
+    body: JSON.stringify({phone, password}),
   });
 }
 
+// Регистрация по телефону и паролю
 export function register(data: {
-  firstName: string;
-  lastName: string;
   phone: string;
-  email: string;
   password: string;
+  firstName?: string;
+  lastName?: string;
+  email?: string;
 }) {
-  return request<RegisterResponse>('/clients', {
+  return request<AuthResponse>('/clients', {
     method: 'POST',
+    body: JSON.stringify(data),
+  });
+}
+
+// Заполнение профиля
+export function updateProfile(data: {
+  firstName?: string;
+  lastName?: string;
+  middleName?: string;
+  email?: string;
+}) {
+  return request<AuthResponse>('/clients/profile', {
+    method: 'PUT',
     body: JSON.stringify(data),
   });
 }

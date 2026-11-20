@@ -3,36 +3,26 @@ import {
   View,
   Text,
   FlatList,
-  TouchableOpacity,
   ActivityIndicator,
+  TouchableOpacity,
 } from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import type {NativeStackScreenProps} from '@react-navigation/native-stack';
 import {getAvailableUnits, type StorageUnit} from '../services/api';
 import {wsService} from '../services/websocket';
+import {homeStyles} from '../styles/homeStyles';
+import BottomNav from '../components/BottomNav';
+import SearchBar from '../components/SearchBar';
+import AddressCardItem, {AddressCardData} from '../components/AddressCardItem';
 
-type RootStackParamList = {
-  Register: undefined;
-  Login: undefined;
-  Home: undefined;
-};
 
-type Props = NativeStackScreenProps<RootStackParamList, 'Home'>;
+function groupByAddress(units: StorageUnit[]): AddressCardData[] {
+  const map: Record<string, AddressCardData> = {};
 
-interface AddressCard {
-  addressId: string;
-  city: string;
-  street: string;
-  building: string;
-  structure: string;
-  freeUnits: number;
-}
-
-function groupByAddress(units: StorageUnit[]): AddressCard[] {
-  const map: Record<string, AddressCard> = {};
   units.forEach(u => {
     const a = u.address;
-    if (!a) {return;}
+    if (!a) {
+      return;
+    }
+
     const key = String(a.id);
     if (!map[key]) {
       map[key] = {
@@ -41,25 +31,48 @@ function groupByAddress(units: StorageUnit[]): AddressCard[] {
         street: a.street ?? '',
         building: a.building ?? '',
         structure: a.structure ?? '',
+        totalUnits: 0,
         freeUnits: 0,
+        sizes: [],
       };
     }
-    map[key].freeUnits += 1;
+
+    // Считаем свободные и общие боксы
+    map[key].totalUnits += 1;
+    if (u.isPublished) {
+      map[key].freeUnits += 1;
+    }
+
+    // Группировка по площади (area)
+    const sizeEntry = map[key].sizes.find(s => s.area === u.area);
+    if (sizeEntry) {
+      sizeEntry.count += 1;
+    } else {
+      map[key].sizes.push({area: u.area, count: 1});
+    }
   });
+
+  // Сортируем площади по возрастанию для красивого отображения
+  Object.values(map).forEach(item => {
+    item.sizes.sort((a, b) => a.area - b.area);
+  });
+
   return Object.values(map);
 }
 
-export default function HomeScreen({navigation}: Props) {
-  const [addresses, setAddresses] = useState<AddressCard[]>([]);
+export default function HomeScreen() {
+  const [addresses, setAddresses] = useState<AddressCardData[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
 
   const loadData = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
       const units = await getAvailableUnits();
-      setAddresses(groupByAddress(units));
+      const grouped = groupByAddress(units);
+      setAddresses(grouped);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Неизвестная ошибка';
       setError(msg);
@@ -69,7 +82,6 @@ export default function HomeScreen({navigation}: Props) {
   }, []);
 
   useEffect(() => {
-    AsyncStorage.getItem('firstName').then(n => n);
     loadData();
 
     const unsubscribe = wsService.onMessage(data => {
@@ -82,66 +94,75 @@ export default function HomeScreen({navigation}: Props) {
       unsubscribe();
     };
   }, [loadData]);
-
-  const handleLogout = async () => {
-    wsService.disconnect();
-    await AsyncStorage.clear();
-    navigation.reset({index: 0, routes: [{name: 'Login'}]});
-  };
+// Фильтрация по адресу
+  const filteredAddresses = addresses.filter(item => {
+    const fullAddress =
+      `${item.city} ${item.street} ${item.building}`.toLowerCase();
+    return fullAddress.includes(searchQuery.toLowerCase());
+  });
 
   if (loading) {
     return (
-      <View>
-        <ActivityIndicator size="large" />
-        <Text>Загрузка...</Text>
+      <View
+        style={[
+          homeStyles.container,
+          // eslint-disable-next-line react-native/no-inline-styles
+          {justifyContent: 'center', alignItems: 'center'},
+        ]}>
+        <ActivityIndicator size="large" color="#463C2C" />
+        {/* eslint-disable-next-line react-native/no-inline-styles */}
+        <Text style={{marginTop: 8, color: '#7A746B'}}>Загрузка...</Text>
       </View>
     );
   }
 
   return (
-    <View>
-      <Text>----------------------------</Text>
-      <Text> АРЕНДА КЛАДОВКИ</Text>
-      <Text>-----------------------------</Text>
-      <Text />
+    <View style={homeStyles.container}>
+      {/* Шапка */}
+      <View style={homeStyles.header}>
+        <View style={homeStyles.titleRow}>
+          <Text style={homeStyles.headerTitle}>Аренда кладовки</Text>
+        </View>
 
-      <TouchableOpacity onPress={handleLogout}>
-        <Text>[ Выйти ]</Text>
-      </TouchableOpacity>
+        {/* Поиск */}
+        <SearchBar value={searchQuery} onChangeText={setSearchQuery} />
+      </View>
 
-      <Text />
-      <Text>--- Наши адреса ---</Text>
-      <Text />
-
+      {/* Список объектов */}
       {error ? (
-        <View>
-          <Text>Ошибка: {error}</Text>
-          <TouchableOpacity onPress={loadData}>
-            <Text>[ Повторить ]</Text>
+        // eslint-disable-next-line react-native/no-inline-styles
+        <View style={{padding: 20, alignItems: 'center'}}>
+          {/* eslint-disable-next-line react-native/no-inline-styles */}
+          <Text style={{color: 'red'}}>Ошибка: {error}</Text>
+          {/* eslint-disable-next-line react-native/no-inline-styles */}
+          <TouchableOpacity onPress={loadData} style={{marginTop: 10}}>
+            {/* eslint-disable-next-line react-native/no-inline-styles */}
+            <Text style={{color: '#463C2C', fontWeight: 'bold'}}>
+              [ Повторить ]
+            </Text>
           </TouchableOpacity>
         </View>
-      ) : addresses.length === 0 ? (
-        <Text>Свободных кладовок пока нет.</Text>
+      ) : filteredAddresses.length === 0 ? (
+        <Text style={homeStyles.emptyText}>Свободных кладовок пока нет.</Text>
       ) : (
         <FlatList
-          data={addresses}
+          data={filteredAddresses}
           keyExtractor={item => item.addressId}
+          contentContainerStyle={homeStyles.listContent}
           renderItem={({item}) => (
-            <TouchableOpacity
+            <AddressCardItem
+              item={item}
               onPress={() => {
-                // TODO: navigation.navigate('StorageList', { addressId })
-              }}>
-              <Text>───────────────────────</Text>
-              <Text>Город: {item.city}</Text>
-              <Text>
-                Адрес: {item.street}, {item.building}
-                {item.structure ? `, стр. ${item.structure}` : ''}
-              </Text>
-              <Text>Свободно: {item.freeUnits} кладовок</Text>
-            </TouchableOpacity>
+                // TODO: Переход на экран деталей склада
+                console.log('Выбран склад по адресу:', item.street);
+              }}
+            />
           )}
         />
       )}
+
+      {/* Нижняя навигация */}
+      <BottomNav activeTab="Home" />
     </View>
   );
 }

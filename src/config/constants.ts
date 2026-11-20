@@ -2,5 +2,5 @@
 // Для iOS-симулятора:  localhost
 // Для реального устройства: IP-адрес машины в локальной сети
 
-export const API_BASE_URL = 'http://192.168.0.18:8080/api/v1';
-export const WS_URL = 'ws://192.168.0.18:8080/ws';
+export const API_BASE_URL = 'http://10.1.25.55:8080/api/v1';
+export const WS_URL = 'ws://10.1.25.55:8080/ws';
