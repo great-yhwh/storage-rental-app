@@ -61,9 +61,9 @@ export default function LoginScreen({navigation}: Props) {
 
   return (
     <View>
-      <Text>                             АРЕНДА КЛАДОВКИ</Text>
+      <Text> АРЕНДА КЛАДОВКИ</Text>
       <Text />
-      <Text>                  Авторизация</Text>
+      <Text> Авторизация</Text>
       <Text />
       <Text>Почта</Text>
       <TextInput
@@ -87,10 +87,12 @@ export default function LoginScreen({navigation}: Props) {
         {loading ? <ActivityIndicator /> : <Text>Войти</Text>}
       </TouchableOpacity>
       <Text />
-
-      <TouchableOpacity onPress={() => navigation.navigate('Register')}>
-        <Text>Нет аккаунта? Регистрация</Text>
-      </TouchableOpacity>
+      <Text>
+        Нет аккаунта?
+        <TouchableOpacity onPress={() => navigation.navigate('Register')}>
+          <Text> Регистрация</Text>
+        </TouchableOpacity>
+      </Text>
     </View>
   );
 }

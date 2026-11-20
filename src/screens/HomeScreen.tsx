@@ -50,7 +50,6 @@ function groupByAddress(units: StorageUnit[]): AddressCard[] {
 }
 
 export default function HomeScreen({navigation}: Props) {
-  const [userName, setUserName] = useState('');
   const [addresses, setAddresses] = useState<AddressCard[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -70,7 +69,7 @@ export default function HomeScreen({navigation}: Props) {
   }, []);
 
   useEffect(() => {
-    AsyncStorage.getItem('firstName').then(n => n && setUserName(n));
+    AsyncStorage.getItem('firstName').then(n => n);
     loadData();
 
     const unsubscribe = wsService.onMessage(data => {
