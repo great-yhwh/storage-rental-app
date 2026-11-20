@@ -6,8 +6,10 @@ export interface AddressCardData {
   addressId: string;
   city: string;
   street: string;
-  building: string;
-  structure: string;
+  building?: string;  // дом / корпус / блок
+  block?: string;     // если с бэкенда приходит block
+  structure?: string; // строение
+  stroenie?: string;  // если с бэкенда приходит stroenie
   totalUnits: number;
   freeUnits: number;
   sizes: {
@@ -21,10 +23,35 @@ interface AddressCardProps {
   onPress?: () => void;
 }
 
+// Форматирование полного адреса
+function formatAddress(item: AddressCardData): string {
+  const parts: string[] = [];
+
+  if (item.street) {
+    parts.push(item.street);
+  }
+
+  // Номер дома / блока
+  const houseNum = item.building || item.block;
+  if (houseNum) {
+    const hasPrefix = houseNum.toLowerCase().includes('д') || houseNum.toLowerCase().includes('дом');
+    parts.push(hasPrefix ? houseNum : `д. ${houseNum}`);
+  }
+
+  // Строение
+  const structNum = item.structure || item.stroenie;
+  if (structNum) {
+    const hasPrefix = structNum.toLowerCase().includes('стр');
+    parts.push(hasPrefix ? structNum : `стр. ${structNum}`);
+  }
+
+  return parts.length > 0 ? parts.join(', ') : 'Адрес не указан';
+}
+
 export default function AddressCardItem({item, onPress}: AddressCardProps) {
   return (
     <View style={homeStyles.card}>
-      {/* Область фото заглушка с эмодзи */}
+      {/* Область фото (заглушка) */}
       <View style={homeStyles.cardImageHeader}>
         <View style={homeStyles.cardImagePlaceholder}>
           <Text style={homeStyles.cardImageEmoji}>🏭</Text>
@@ -38,18 +65,20 @@ export default function AddressCardItem({item, onPress}: AddressCardProps) {
       </View>
 
       <View style={homeStyles.cardBody}>
+        {/* Город и Цена */}
         <View style={homeStyles.titlePriceRow}>
           <Text style={homeStyles.cityTitle}>{item.city}</Text>
           <Text style={homeStyles.priceText}>от 3 240 ₽</Text>
         </View>
 
+        {/* адрес */}
         <View style={homeStyles.addressRow}>
           <Text style={homeStyles.addressText}>
-            📍 {item.street}, {item.building}
-            {item.structure ? `, стр. ${item.structure}` : ''}
+            📍 {formatAddress(item)}
           </Text>
         </View>
 
+        {/* Габариты боксов */}
         <Text style={homeStyles.sizeLabel}>Размер кладовки</Text>
 
         <ScrollView

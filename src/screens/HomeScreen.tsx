@@ -18,10 +18,8 @@ function groupByAddress(units: StorageUnit[]): AddressCardData[] {
   const map: Record<string, AddressCardData> = {};
 
   units.forEach(u => {
-    const a = u.address;
-    if (!a) {
-      return;
-    }
+    const a = u.address as any;
+    if (!a) {return;}
 
     const key = String(a.id);
     if (!map[key]) {
@@ -29,8 +27,8 @@ function groupByAddress(units: StorageUnit[]): AddressCardData[] {
         addressId: key,
         city: a.city ?? '',
         street: a.street ?? '',
-        building: a.building ?? '',
-        structure: a.structure ?? '',
+        building: a.building ?? a.block ?? '',
+        structure: a.structure ?? a.stroenie ?? '',
         totalUnits: 0,
         freeUnits: 0,
         sizes: [],
