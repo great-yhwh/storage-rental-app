@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/base :: layout('Клиент', 'clients', null, ~{::content})}">
+<body>
+<div th:fragment="content">
+
+  <div class="admin-module form-module-narrow">
+    <h2 class="module-title" th:text="${client.id != null} ? 'Редактирование клиента' : 'Новый клиент'">Клиент</h2>
+
+    <form th:action="@{/admin/clients/save}" method="post">
+      <input type="hidden" name="id" th:value="${client.id}" />
+
+      <div th:replace="~{admin/fragments/ui :: input('Телефон (основной идентификатор)', 'phone', ${client.phone}, 'text', true, '+79001234567')}"></div>
+      <div th:replace="~{admin/fragments/ui :: input('Фамилия', 'lastName', ${client.lastName}, 'text', false, 'Иванов')}"></div>
+      <div th:replace="~{admin/fragments/ui :: input('Имя', 'firstName', ${client.firstName}, 'text', false, 'Иван')}"></div>
+      <div th:replace="~{admin/fragments/ui :: input('Отчество', 'middleName', ${client.middleName}, 'text', false, 'Иванович')}"></div>
+      <div th:replace="~{admin/fragments/ui :: input('Email', 'email', ${client.email}, 'email', false, 'client@mail.ru')}"></div>
+
+      <div th:replace="~{admin/fragments/ui :: select('Канал привлечения', 'channelId', ${client.channelId}, ${channels}, 'name', 'name', false, '-- Не указан --')}"></div>
+
+      <div class="form-actions-bar">
+        <button type="submit" class="btn btn-primary">Сохранить</button>
+        <a th:href="@{/admin/clients}" class="btn btn-outline-secondary">Отмена</a>
+      </div>
+    </form>
+  </div>
+
+</div>
+</body>
+</html>

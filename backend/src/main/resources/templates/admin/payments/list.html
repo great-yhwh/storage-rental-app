@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/base :: layout('Платежи', 'payments', null, ~{::content})}">
+<body>
+<div th:fragment="content">
+
+  <div th:replace="~{admin/fragments/ui :: pageHeader('Платежи', 'Учет поступивших и плановых оплат', '/admin/payments/new', '+ Внести платеж')}"></div>
+
+  <div class="admin-module">
+    <table class="admin-table">
+      <thead>
+      <tr>
+        <th>ID</th>
+        <th>Договор / Клиент</th>
+        <th>Сумма</th>
+        <th>Тип оплаты</th>
+        <th>Статус</th>
+        <th>Дата оплаты</th>
+        <th>Действия</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr th:each="pay : ${payments}">
+        <td th:text="${pay.id}">1</td>
+        <td>
+          <span th:if="${pay.agreement}" th:text="${'№' + pay.agreement.number + ' (' + (pay.agreement.client?.phone ?: '') + ')'}">№AGR-1 (+7900)</span>
+          <span th:unless="${pay.agreement}" class="text-muted">—</span>
+        </td>
+        <td><strong th:text="${pay.amount + ' ₽'}">5000 ₽</strong></td>
+        <td th:text="${pay.paymentType ?: 'CARD'}">CARD</td>
+        <td>
+                        <span th:class="${'badge badge-' + (pay.status == 'PAID' ? 'success' : (pay.status == 'FAILED' ? 'danger' : 'warning'))}"
+                              th:text="${pay.status ?: 'PENDING'}">PAID</span>
+        </td>
+        <td th:text="${pay.paidAt != null ? #temporals.format(pay.paidAt, 'dd.MM.yyyy HH:mm') : 'Ожидает'}">01.01.2025</td>
+        <td class="table-actions">
+          <a th:href="@{'/admin/payments/' + ${pay.id} + '/edit'}" class="btn btn-sm btn-outline-primary">Изменить</a>
+          <div th:replace="~{admin/fragments/ui :: deleteButton('/admin/payments/' + ${pay.id} + '/delete', 'Удалить запись платежа?')}"></div>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+</body>
+</html>

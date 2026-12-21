@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru"
+      th:replace="~{admin/base :: layout(~{::title}, 'addresses', ~{::#page-breadcrumbs}, ~{::#page-content})}">
+<head>
+    <title th:text="'Склад: ' + ${address.street}">Карточка адреса</title>
+</head>
+<body>
+
+<div id="page-breadcrumbs">
+    <a th:href="@{/admin/addresses}">Адреса складов</a> &rsaquo;
+    <span th:text="${address.street + (address.block != null ? ', ' + address.block : '')}">Адрес</span>
+</div>
+
+<div id="page-content">
+    <!-- Блок 1: Параметры адреса -->
+    <form th:action="@{/admin/addresses/{id}/save(id=${address.id})}" method="post">
+        <div class="module">
+            <h2>Данные склада / здания</h2>
+            <div class="form-content field-grid">
+                <div class="form-group">
+                    <label for="street">Улица / Номер дома:</label>
+                    <input type="text" id="street" name="street" th:value="${address.street}" required>
+                </div>
+                <div class="form-group">
+                    <label for="block">Корпус / Блок / Секция:</label>
+                    <input type="text" id="block" name="block" th:value="${address.block}">
+                </div>
+            </div>
+            <div class="submit-row">
+                <a th:href="@{/admin/addresses}" class="link-id">‹ Назад к списку адресов</a>
+                <button type="submit" class="btn btn-submit">Сохранить адрес</button>
+            </div>
+        </div>
+    </form>
+
+    <!-- Блок 2: Медиа здания -->
+    <div class="module">
+        <h2>Фотографии здания / комплекса (Фасад, Вход, Проезд)</h2>
+        <div class="form-content">
+            <div th:if="${#lists.isEmpty(address.media)}" class="text-muted-box">
+                Фотографий здания еще нет. Загрузите изображения для отображения в приложении.
+            </div>
+
+            <div class="media-gallery" th:if="${!#lists.isEmpty(address.media)}">
+                <div class="media-card" th:each="m : ${address.media}">
+                    <a th:href="${m.fileUrl}" target="_blank">
+                        <img th:src="${m.fileUrl}" alt="Фото здания">
+                    </a>
+                    <div class="media-card-actions">
+                        <form th:action="@{/admin/addresses/{addressId}/media/{mediaId}/delete(addressId=${address.id}, mediaId=${m.id})}" method="post">
+                            <button type="submit" class="btn btn-red" onclick="return confirm('Удалить эту фотографию здания?');">✕ Удалить</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <form th:action="@{/admin/addresses/{id}/upload-media(id=${address.id})}" method="post" enctype="multipart/form-data" class="upload-box">
+                <input type="file" name="file" accept="image/*" required>
+                <button type="submit" class="btn btn-toggle">+ Загрузить фото здания</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Блок 3: Список всех боксов по адресу -->
+    <div class="module">
+        <h2 th:text="'Боксы по этому адресу (' + ${#lists.size(units)} + ')'">Боксы по адресу</h2>
+        <div class="form-content form-content-table">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Номер бокса</th>
+                    <th>Площадь</th>
+                    <th>Статус</th>
+                    <th>Действие</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="u : ${units}">
+                    <td th:text="${u.id}">1</td>
+                    <td>
+                        <a th:href="@{/admin/units/{id}(id=${u.id})}" class="link-id">
+                            <b th:text="${u.number}">A-101</b>
+                        </a>
+                    </td>
+                    <td th:text="${u.area + ' м²'}">4 м²</td>
+                    <td>
+                        <span th:if="${u.isPublished == true}" class="badge badge-free">Свободен</span>
+                        <span th:if="${u.isPublished == false or u.isPublished == null}" class="badge badge-occupied">Занят</span>
+                    </td>
+                    <td>
+                        <a th:href="@{/admin/units/{id}(id=${u.id})}" class="btn btn-toggle">Открыть бокс ›</a>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(units)}">
+                    <td colspan="5" class="empty-row">По этому адресу пока не привязано ни одного бокса</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

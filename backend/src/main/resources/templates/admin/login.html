@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Вход в панель управления</title>
+    <link rel="stylesheet" th:href="@{/css/base.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body class="login-body">
+
+<div class="login-header">
+    Администрирование Склада
+</div>
+
+<div class="login-container">
+    <div class="form-header">Панель управления</div>
+    <form class="login-form" th:action="@{/admin-login}" method="post">
+        <div th:if="${param.error}" class="alert-error">Неверный логин или пароль.</div>
+        <div th:if="${param.logout}" class="alert-logout">Вы успешно вышли из системы.</div>
+
+        <div class="form-row">
+            <label for="username">Пользователь:</label>
+            <input type="text" id="username" name="username" placeholder="Введите логин" required autofocus />
+        </div>
+        <div class="form-row">
+            <label for="password">Пароль:</label>
+            <input type="password" id="password" name="password" placeholder="Введите пароль" required />
+        </div>
+        <div class="form-actions">
+            <input type="submit" class="btn-submit" value="Войти" />
+        </div>
+    </form>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,28 @@
+# ==========================================
+# Prod-override для storage-rental-app
+# Запуск:
+#   docker compose -f docker-compose.yaml -f docker-compose.prod.yml up -d --build
+# ==========================================
+
+services:
+  backend:
+    ports: !reset []
+
+  nginx:
+    ports:
+      - "${NGINX_PORT:-80}:80"
+    volumes:
+      - ./infra/nginx/conf.d-prod:/etc/nginx/conf.d:ro
+    networks:
+      - storage-network
+
+  postgres:
+    # БД наружу не торчит
+    ports: !reset []
+
+  pgadmin:
+    profiles: ["admin"]            # запускается только с --profile admin
+
+  redis:
+    # Redis наружу не торчит
+    ports: !reset []

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru"
+      th:replace="~{admin/base :: layout(~{::title}, 'requests', ~{::#page-breadcrumbs}, ~{::#page-content})}">
+<head>
+    <title th:text="'Заявка #' + ${request.id}">Детали заявки</title>
+</head>
+<body>
+
+<div id="page-breadcrumbs">
+    <a th:href="@{/admin/requests}">Заявки</a> &rsaquo;
+    <span th:text="'Заявка #' + ${request.id}">#1</span>
+</div>
+
+<div id="page-content">
+    <div class="detail-header">
+        <h2 class="page-title" th:text="'Заявка #' + ${request.id}">Заявка #1</h2>
+        <div>
+            <b>Текущий статус: </b>
+            <span th:if="${request.status != null}" class="status-badge status-approved" th:text="${request.status.name}">Оплачено</span>
+        </div>
+    </div>
+
+    <!-- Блок 1: Клиент -->
+    <div class="module">
+        <h2>Клиент</h2>
+        <div class="form-content field-grid">
+            <div class="form-group">
+                <label>Имя и фамилия:</label>
+                <input type="text" disabled th:value="${request.client != null ? (request.client.firstName + ' ' + (request.client.lastName != null ? request.client.lastName : '')) : '—'}">
+            </div>
+            <div class="form-group">
+                <label>Номер телефона:</label>
+                <input type="text" disabled th:value="${request.client != null ? request.client.phone : '—'}">
+            </div>
+        </div>
+    </div>
+
+    <!-- Блок 2: Бокс -->
+    <div class="module">
+        <h2>Арендуемый бокс</h2>
+        <div class="form-content field-grid">
+            <div class="form-group">
+                <label>Номер бокса:</label>
+                <input type="text" disabled th:value="${request.storageUnit != null ? request.storageUnit.number : '—'}">
+            </div>
+            <div class="form-group">
+                <label>Адрес склада:</label>
+                <input type="text" disabled th:value="${request.storageUnit != null and request.storageUnit.address != null ? (request.storageUnit.address.street + ', ' + request.storageUnit.address.block) : '—'}">
+            </div>
+        </div>
+        <div class="module-action-row">
+            <a th:if="${request.storageUnit != null}" th:href="@{/admin/units/{id}(id=${request.storageUnit.id})}" class="btn btn-toggle">
+                Перейти в карточку кладовки ›
+            </a>
+        </div>
+    </div>
+
+    <!-- Блок 3: Действия -->
+    <div class="module">
+        <h2>Действия с заявкой</h2>
+        <div class="form-content">
+            <form th:action="@{/admin/requests/{id}/update(id=${request.id})}" method="post" class="status-form">
+                <div class="form-group status-select-group">
+                    <label for="statusCode">Изменить статус вручную:</label>
+                    <select id="statusCode" name="statusCode">
+                        <option th:each="s : ${statuses}"
+                                th:value="${s.code}"
+                                th:text="${s.name}"
+                                th:selected="${request.status != null and request.status.code == s.code}">
+                        </option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-toggle btn-action">Сохранить статус</button>
+            </form>
+        </div>
+
+        <div class="submit-row">
+            <a th:href="@{/admin/requests}" class="link-id">‹ Назад к списку заявок</a>
+            <div class="action-buttons">
+                <form th:action="@{/admin/requests/{id}/approve(id=${request.id})}" method="post">
+                    <button type="submit" class="btn btn-green btn-action">✓ Одобрить бронь</button>
+                </form>
+                <form th:action="@{/admin/requests/{id}/reject(id=${request.id})}" method="post">
+                    <button type="submit" class="btn btn-red btn-action">✕ Отклонить заявку</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru"
+      th:replace="~{admin/base :: layout('Адреса складов', 'addresses', null, ~{::#page-content})}">
+<body>
+
+<div id="page-content">
+    <h2 class="page-title">Адреса складских комплексов</h2>
+
+    <div class="table-container">
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Улица</th>
+                <th>Корпус / Блок</th>
+                <th>Фотографий здания</th>
+                <th>Действие</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="a : ${addresses}">
+                <td>
+                    <a th:href="@{/admin/addresses/{id}(id=${a.id})}" class="link-id" th:text="${a.id}">1</a>
+                </td>
+                <td>
+                    <a th:href="@{/admin/addresses/{id}(id=${a.id})}" class="link-id">
+                        <b th:text="${a.street}">ул. Ленина</b>
+                    </a>
+                </td>
+                <td th:text="${a.block != null ? a.block : '—'}">д. 10, стр. 2</td>
+                <td>
+                    <span class="prop-pill" th:text="${#lists.size(a.media)} + ' фото'">0 фото</span>
+                </td>
+                <td>
+                    <a th:href="@{/admin/addresses/{id}(id=${a.id})}" class="btn btn-toggle">Карточка адреса ›</a>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(addresses)}">
+                <td colspan="5" class="empty-row">Адресов пока нет</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+</body>
+</html>

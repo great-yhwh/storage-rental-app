@@ -1,0 +1,998 @@
+/* ==========================================================================
+   admin.css: Специфичные стили панели управления
+   ========================================================================== */
+
+.header {
+    background-color: var(--brand-dark);
+    color: #ffffff;
+    padding: 14px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.header h1 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+.header-user {
+    font-size: 13px;
+    color: #94a3b8;
+}
+
+.header-user b {
+    color: #ffffff;
+}
+
+.header-logout {
+    color: #f87171;
+    text-decoration: none;
+    font-size: 13px;
+    margin-left: 16px;
+    font-weight: 500;
+    transition: color 0.15s ease;
+}
+
+.header-logout:hover {
+    color: #ef4444;
+    text-decoration: underline;
+}
+
+.nav-sub {
+    background-color: var(--brand-nav);
+    padding: 10px 32px;
+    display: flex;
+    gap: 24px;
+}
+
+.nav-sub a {
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    padding-bottom: 2px;
+    transition: all 0.15s ease;
+}
+
+.nav-sub a:hover {
+    color: #ffffff;
+}
+
+.nav-sub a.active {
+    color: #ffffff;
+    border-bottom: 2px solid var(--brand-accent);
+}
+
+.breadcrumbs {
+    background-color: #ffffff;
+    border-bottom: 1px solid var(--border-color);
+    padding: 12px 32px;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.breadcrumbs a {
+    color: var(--brand-nav);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.breadcrumbs a:hover {
+    text-decoration: underline;
+}
+
+.main {
+    padding: 30px 32px;
+    max-width: 1300px;
+}
+
+.page-title {
+    margin-top: 0;
+    margin-bottom: 20px;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+/* Фильтры */
+.filters {
+    margin-bottom: 20px;
+    font-size: 13px;
+    background: #ffffff;
+    padding: 14px 20px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.filters-label {
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.filters a {
+    color: var(--text-secondary);
+    text-decoration: none;
+    padding: 4px 10px;
+    border-radius: 5px;
+    transition: all 0.15s ease;
+}
+
+.filters a:hover {
+    background-color: #f1f5f9;
+    color: var(--text-primary);
+}
+
+.filters a.selected {
+    font-weight: 600;
+    background-color: var(--brand-dark);
+    color: #ffffff;
+}
+
+/* Таблицы */
+.table-container {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+th {
+    background-color: #f8fafc;
+    color: var(--text-secondary);
+    text-align: left;
+    padding: 12px 18px;
+    font-weight: 600;
+    border-bottom: 1px solid var(--border-color);
+}
+
+td {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border-color);
+    vertical-align: middle;
+}
+
+tr:last-child td { border-bottom: none; }
+tr:hover td { background-color: #f8fafc; }
+
+.empty-row {
+    text-align: center;
+    color: var(--text-secondary);
+    padding: 35px !important;
+}
+
+/* Модули карточек и формы */
+.module {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    margin-bottom: 25px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    overflow: hidden;
+}
+
+.module h2 {
+    background-color: #f8fafc;
+    color: var(--text-primary);
+    margin: 0;
+    padding: 14px 22px;
+    font-size: 14px;
+    font-weight: 600;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.form-content { padding: 22px; }
+.form-content-table { padding: 0; }
+
+.field-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.form-group { margin-bottom: 16px; }
+.form-group-spaced { margin-top: 15px; }
+
+.form-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+}
+
+.form-group input[type="text"],
+.form-group input[type="number"],
+.form-group select {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    font-size: 13px;
+    box-sizing: border-box;
+    background-color: #ffffff;
+    color: var(--text-primary);
+    outline: none;
+    transition: border-color 0.15s ease;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    border-color: var(--brand-accent);
+}
+
+.form-group input:disabled,
+.form-group select:disabled {
+    background-color: #f1f5f9;
+    cursor: not-allowed;
+    color: #64748b;
+}
+
+.checkbox-label {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.link-id {
+    color: var(--brand-accent);
+    font-weight: 600;
+    text-decoration: none;
+}
+.link-id:hover { text-decoration: underline; }
+
+.submit-row {
+    background-color: #f8fafc;
+    border-top: 1px solid var(--border-color);
+    padding: 16px 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+/* Галерея медиа */
+.media-gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.media-card {
+    background: #ffffff;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.media-card img {
+    width: 100%;
+    height: 130px;
+    object-fit: cover;
+    display: block;
+}
+
+.media-card-actions {
+    padding: 8px;
+    background: #f8fafc;
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    justify-content: flex-end;
+}
+
+.upload-box {
+    background: #f8fafc;
+    border: 2px dashed #cbd5e1;
+    padding: 18px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.text-muted-box {
+    color: var(--text-secondary);
+    margin-bottom: 16px;
+    font-size: 13px;
+}
+
+.detail-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+.detail-header h2 { margin: 0; }
+.module-action-row { padding: 0 22px 18px; }
+.status-form { display: flex; gap: 12px; align-items: flex-end; }
+.status-select-group { margin: 0; min-width: 260px; }
+.link-nav-right { margin-left: 20px; }
+
+/* ==========================================================================
+   Страница входа (Login)
+   ========================================================================== */
+body.login-body {
+    background-color: #f1f5f9;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.login-header {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--brand-dark, #1e293b);
+    margin-bottom: 24px;
+    text-align: center;
+    letter-spacing: -0.02em;
+}
+
+.login-container {
+    width: 100%;
+    max-width: 400px;
+    background: #ffffff;
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: 8px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -2px rgba(0, 0, 0, 0.04);
+    overflow: hidden;
+}
+
+.form-header {
+    background-color: var(--brand-dark, #1e293b);
+    color: #ffffff;
+    padding: 16px 24px;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+}
+
+.login-form {
+    padding: 24px;
+}
+
+.form-row {
+    margin-bottom: 18px;
+}
+
+.form-row label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary, #64748b);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+}
+
+.form-row input[type="text"],
+.form-row input[type="password"] {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: 6px;
+    font-size: 14px;
+    box-sizing: border-box;
+    outline: none;
+    background-color: #ffffff;
+    color: var(--text-primary, #0f172a);
+    transition: border-color 0.15s ease;
+}
+
+.form-row input[type="text"]:focus,
+.form-row input[type="password"]:focus {
+    border-color: var(--brand-accent, #c69b65);
+}
+
+.form-actions {
+    margin-top: 24px;
+}
+
+.btn-submit {
+    width: 100%;
+    background-color: var(--brand-accent, #c69b65);
+    color: #ffffff;
+    border: none;
+    padding: 11px 18px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.btn-submit:hover {
+    background-color: var(--brand-accent-hover, #b08550);
+}
+
+.alert-error {
+    background-color: var(--danger-bg, #fef2f2);
+    color: var(--danger-text, #991b1b);
+    border: 1px solid var(--danger-border, #fecaca);
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    margin-bottom: 16px;
+}
+
+.alert-logout {
+    background-color: var(--success-bg, #ecfdf5);
+    color: var(--success-text, #065f46);
+    border: 1px solid var(--success-border, #a7f3d0);
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    margin-bottom: 16px;
+}
+
+/* Дополнительные стили для форм и панелей */
+.form-module-narrow {
+    max-width: 680px;
+    margin: 0 auto;
+}
+
+.form-actions-bar {
+    display: flex;
+    gap: var(--spacing-md);
+    margin-top: var(--spacing-lg);
+    padding-top: var(--spacing-md);
+    border-top: 1px solid var(--color-slate-100);
+}
+
+.inline-form {
+    display: inline-block;
+    margin: 0;
+}
+
+.inline-add-bar {
+    display: flex;
+    gap: var(--spacing-sm);
+    margin-bottom: var(--spacing-md);
+}
+
+.table-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    white-space: nowrap;
+}
+
+.grid-2-col {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: var(--spacing-lg);
+}
+
+.btn-sm {
+    padding: 4px 10px;
+    font-size: var(--font-size-xs);
+}
+
+.btn-outline-primary {
+    background: transparent;
+    color: var(--color-primary);
+    border: 1px solid var(--color-primary);
+}
+
+.btn-outline-primary:hover {
+    background: var(--color-primary);
+    color: var(--color-white);
+}
+
+.btn-outline-secondary {
+    background: transparent;
+    color: var(--color-slate-600);
+    border: 1px solid var(--color-slate-300);
+}
+
+.btn-outline-secondary:hover {
+    background: var(--color-slate-100);
+}
+
+/* ==========================================================================
+   Справочники (Dictionaries) — модули с инлайн-формами
+   ========================================================================== */
+
+/* Форма добавления в шапке модуля (periods, channels) */
+.dictionary-add-form {
+    display: flex;
+    gap: var(--spacing-sm);
+    padding: 16px 22px;
+    background-color: var(--color-slate-100);
+    border-bottom: 1px solid var(--border-color);
+    align-items: center;
+}
+
+.dictionary-add-form input[type="text"],
+.dictionary-add-form input[type="number"],
+.dictionary-add-form select {
+    padding: 7px 10px;
+    font-size: 13px;
+    border: 1px solid var(--border-color);
+    border-radius: 5px;
+    background: #ffffff;
+    outline: none;
+    min-width: 120px;
+}
+
+.dictionary-add-form input:focus,
+.dictionary-add-form select:focus {
+    border-color: var(--brand-accent);
+}
+
+.dictionary-add-form .btn {
+    white-space: nowrap;
+}
+
+/* Таблица в справочнике — компактнее */
+.module .table-container {
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.module .table-container table {
+    font-size: 13px;
+}
+
+.module .table-container th,
+.module .table-container td {
+    padding: 10px 22px;
+}
+
+/* Удаление в строке справочника — маленькая кнопка справа */
+.module .table-container td .btn-sm {
+    padding: 3px 8px;
+    font-size: 11px;
+}
+
+/* ==========================================================================
+   Формы: datetime-local, textarea, селекты в узких формах
+   ========================================================================== */
+
+.form-module-narrow .form-group textarea {
+    min-height: 100px;
+}
+
+.form-module-narrow .form-group input[type="datetime-local"],
+.form-module-narrow .form-group input[type="date"],
+.form-module-narrow .form-group input[type="email"],
+.form-module-narrow .form-group input[type="tel"] {
+    width: 100%;
+}
+
+/* Селект в форме тарифа/платежа — растягиваем на всю ширину */
+.form-module-narrow .form-group select {
+    width: 100%;
+}
+
+/* ==========================================================================
+   Таблицы: колонка действий (edit/delete) — узкая
+   ========================================================================== */
+
+th.actions-col,
+td.actions-col {
+    width: 120px;
+    text-align: right;
+}
+
+td.actions-col .table-actions {
+    justify-content: flex-end;
+}
+
+/* ==========================================================================
+   Страницы списков новых разделов (tariffs/clients/agreements/payments)
+   ========================================================================== */
+
+/* Кнопка «Добавить» в шапке списка — справа */
+.page-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: var(--spacing-md);
+}
+
+/* Пустая ячейка / "нет данных" — как .empty-row, но мягче */
+td.empty-cell {
+    color: var(--text-secondary);
+    font-style: italic;
+    text-align: center;
+    padding: 24px !important;
+}
+
+/* ==========================================================================
+   Статусы платежей и договоров (если в шаблонах используются)
+   ========================================================================== */
+
+.status-active,
+.badge-active {
+    background-color: var(--success-bg);
+    color: var(--success-text);
+}
+
+.status-closed,
+.status-cancelled,
+.badge-closed {
+    background-color: var(--color-slate-100);
+    color: var(--color-slate-600);
+}
+
+.status-paid,
+.badge-paid {
+    background-color: var(--success-bg);
+    color: var(--success-text);
+}
+
+.status-pending,
+.badge-pending {
+    background-color: var(--warning-bg);
+    color: var(--warning-text);
+}
+
+.status-failed,
+.badge-failed {
+    background-color: var(--danger-bg);
+    color: var(--danger-text);
+}
+
+/* Типы оплаты (CARD / CASH / BANK_TRANSFER) — нейтральный бейдж */
+.badge-payment-type {
+    background-color: var(--color-slate-100);
+    color: var(--color-slate-600);
+}
+
+/* ==========================================================================
+   Детальные страницы: сетка «левая колонка — форма, правая — мета»
+   ========================================================================== */
+
+.detail-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 280px;
+    gap: var(--spacing-lg);
+    align-items: start;
+}
+
+@media (max-width: 900px) {
+    .detail-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.detail-meta {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 18px 20px;
+    font-size: 13px;
+}
+
+.detail-meta dt {
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    font-size: 11px;
+    letter-spacing: 0.03em;
+    margin-top: 12px;
+}
+
+.detail-meta dt:first-child {
+    margin-top: 0;
+}
+
+.detail-meta dd {
+    margin: 2px 0 0 0;
+    color: var(--text-primary);
+}
+
+/* ==========================================================================
+   Мелкие утилиты (на случай, если в шаблонах понадобятся)
+   ========================================================================== */
+
+.text-muted  { color: var(--text-secondary); }
+.text-center { text-align: center; }
+.text-right  { text-align: right; }
+.mb-0        { margin-bottom: 0; }
+.mt-sm       { margin-top: var(--spacing-sm); }
+.mt-md       { margin-top: var(--spacing-md); }
+.mb-md       { margin-bottom: var(--spacing-md); }
+.flex-row    { display: flex; align-items: center; gap: var(--spacing-sm); }
+.flex-between { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-sm); }
+
+/* ==========================================================================
+   Layout (base.html): admin-body, admin-header, admin-nav-bar, admin-main
+   ========================================================================== */
+
+.admin-body {
+    background-color: var(--bg-main);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.admin-header {
+    background-color: var(--brand-dark);
+    color: #ffffff;
+    padding: 14px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.admin-header-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+.brand-logo-circle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background-color: var(--brand-accent);
+    font-size: 16px;
+    flex-shrink: 0;
+}
+
+.brand-title {
+    color: #ffffff;
+}
+
+.admin-header-user {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    color: #94a3b8;
+}
+
+.user-greeting {
+    color: #94a3b8;
+}
+
+/* Навигация */
+.admin-nav-bar {
+    background-color: var(--brand-nav);
+    padding: 0 32px;
+}
+
+.nav-container {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+}
+
+.nav-link {
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 12px 14px;
+    border-bottom: 2px solid transparent;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+}
+
+.nav-link:hover {
+    color: #ffffff;
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+.nav-link.active {
+    color: #ffffff;
+    border-bottom-color: var(--brand-accent);
+}
+
+/* Основной контейнер */
+.admin-main {
+    flex: 1;
+    padding: 30px 32px;
+}
+
+.admin-container {
+    max-width: 1300px;
+    margin: 0 auto;
+}
+
+/* ==========================================================================
+   Модули и таблицы в BEM-стиле (admin-module, admin-table)
+   ========================================================================== */
+
+.admin-module {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    margin-bottom: 25px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    overflow: hidden;
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.admin-table th {
+    background-color: #f8fafc;
+    color: var(--text-secondary);
+    text-align: left;
+    padding: 12px 18px;
+    font-weight: 600;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.admin-table td {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border-color);
+    vertical-align: middle;
+}
+
+.admin-table tr:last-child td { border-bottom: none; }
+.admin-table tr:hover td { background-color: #f8fafc; }
+
+/* ==========================================================================
+   Header action group (pageHeader fragment из ui.html)
+   ========================================================================== */
+
+.header-action-group {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.header-action-group .page-title {
+    margin-top: 0;
+    margin-bottom: 4px;
+}
+
+.header-action-group .text-muted {
+    margin: 0;
+    font-size: 13px;
+}
+
+/* ==========================================================================
+   Формы: BEM-классы из fragments/ui.html
+   ========================================================================== */
+
+.form-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+}
+
+.form-control {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    font-size: 13px;
+    font-family: inherit;
+    box-sizing: border-box;
+    background-color: #ffffff;
+    color: var(--text-primary);
+    outline: none;
+    transition: border-color 0.15s ease;
+}
+
+.form-control:focus {
+    border-color: var(--brand-accent);
+}
+
+.form-control:disabled {
+    background-color: var(--color-slate-100);
+    cursor: not-allowed;
+    color: var(--color-slate-500);
+}
+
+textarea.form-control {
+    min-height: 90px;
+    resize: vertical;
+    line-height: 1.45;
+}
+
+.form-check-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.form-check-input {
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+    accent-color: var(--brand-accent);
+}
+
+.form-check-label {
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    margin: 0;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--text-primary);
+}
+
+/* ==========================================================================
+   Кнопки: расширенные варианты для ui.html
+   ========================================================================== */
+
+.btn-primary {
+    background-color: var(--brand-accent);
+    color: #ffffff;
+}
+.btn-primary:hover { background-color: var(--brand-accent-hover); }
+
+.btn-danger {
+    background-color: #ef4444;
+    color: #ffffff;
+}
+.btn-danger:hover { background-color: #dc2626; }
+
+.btn-outline-danger {
+    background: transparent;
+    color: #ef4444;
+    border: 1px solid #ef4444;
+}
+.btn-outline-danger:hover {
+    background: #ef4444;
+    color: #ffffff;
+}
+
+/* ==========================================================================
+   Бейджи: расширенные варианты
+   ========================================================================== */
+
+.badge-primary   { background-color: var(--brand-accent); color: #ffffff; }
+.badge-secondary { background-color: var(--color-slate-100); color: var(--color-slate-600); }
+.badge-info      { background-color: #e0f2fe; color: #075985; }
+.badge-success   { background-color: var(--success-bg); color: var(--success-text); }
+.badge-warning   { background-color: var(--warning-bg); color: var(--warning-text); }
+.badge-danger    { background-color: var(--danger-bg); color: var(--danger-text); }
+
+/* ==========================================================================
+   Утилиты текста
+   ========================================================================== */
+
+.text-danger { color: #dc2626; }

@@ -1,0 +1,482 @@
+# ============================================================================
+# Storage Rental — initial fixtures (pk от 1001, чтобы не пересекаться с обычными)
+# ============================================================================
+
+# ─── Каналы привлечения ────────────────────────────────────────────────────
+- model: channel
+  pk: 1001
+  fields: { name: "Мобильное приложение" }
+- model: channel
+  pk: 1002
+  fields: { name: "Веб-сайт" }
+- model: channel
+  pk: 1003
+  fields: { name: "Рекомендация" }
+
+# ─── Периоды тарифов (месяцы) ───────────────────────────────────────────────
+- model: period
+  pk: 1001
+  fields: { month: "01" }
+- model: period
+  pk: 1002
+  fields: { month: "03" }
+- model: period
+  pk: 1003
+  fields: { month: "06" }
+- model: period
+  pk: 1004
+  fields: { month: "12" }
+
+# ─── Статусы заявок ─────────────────────────────────────────────────────────
+- model: request_status
+  pk: 1001
+  fields: { code: "NEW", name: "Новая" }
+- model: request_status
+  pk: 1002
+  fields: { code: "APPROVED", name: "Одобрена" }
+- model: request_status
+  pk: 1003
+  fields: { code: "PAID", name: "Оплачена" }
+- model: request_status
+  pk: 1004
+  fields: { code: "ACTIVE", name: "Активна" }
+- model: request_status
+  pk: 1005
+  fields: { code: "REJECTED", name: "Отклонена" }
+- model: request_status
+  pk: 1006
+  fields: { code: "CANCELLED", name: "Отменена" }
+- model: request_status
+  pk: 1007
+  fields: { code: "CLOSED", name: "Закрыта" }
+- model: request_status
+  pk: 1008
+  fields: { code: "EXPIRED", name: "Истекла" }
+
+# ─── Типы заявок ────────────────────────────────────────────────────────────
+- model: request_type
+  pk: 1001
+  fields: { code: "RENT", name: "Аренда" }
+- model: request_type
+  pk: 1002
+  fields: { code: "EXTEND", name: "Продление" }
+- model: request_type
+  pk: 1003
+  fields: { code: "TERMINATE", name: "Расторжение" }
+
+# ─── Адреса складов (3) ─────────────────────────────────────────────────────
+- model: address
+  pk: 1001
+  fields: { city: "Москва", street: "ул. Тверская", block: "1", stroenie: "1" }
+- model: address
+  pk: 1002
+  fields: { city: "Москва", street: "ул. Арбат", block: "10", stroenie: "2" }
+- model: address
+  pk: 1003
+  fields: { city: "Санкт-Петербург", street: "Невский пр.", block: "25", stroenie: "1" }
+
+# ─── Тарифы (4 — по одному на период) ───────────────────────────────────────
+- model: tariff
+  pk: 1001
+  fields: { period: 1001, name: "Месячный", monthlyPrice: 5000, description: "Базовый тариф на 1 месяц" }
+- model: tariff
+  pk: 1002
+  fields: { period: 1002, name: "Квартальный", monthlyPrice: 4500, description: "Скидка 10% при аренде на 3 месяца" }
+- model: tariff
+  pk: 1003
+  fields: { period: 1003, name: "Полугодовой", monthlyPrice: 4000, description: "Скидка 20% при аренде на 6 месяцев" }
+- model: tariff
+  pk: 1004
+  fields: { period: 1004, name: "Годовой", monthlyPrice: 3500, description: "Скидка 30% при аренде на 12 месяцев" }
+
+# ─── Клиенты (4) ────────────────────────────────────────────────────────────
+# Пароль у всех — "password" (BCrypt-хеш)
+- model: client
+  pk: 1001
+  fields:
+    channelId: "1001"
+    firstName: "Иван"
+    lastName: "Иванов"
+    middleName: "Иванович"
+    phone: "+79991000001"
+    email: "ivan@example.com"
+    password: "$2a$10$dXJ3SW6G7P50lGmMkkmwe.20cQQubK3.HZWzG3YB1tlRy.fqvM/BG"
+    registeredAt: "2024-01-15T10:00:00"
+- model: client
+  pk: 1002
+  fields:
+    channelId: "1002"
+    firstName: "Пётр"
+    lastName: "Петров"
+    middleName: "Петрович"
+    phone: "+79991000002"
+    email: "petr@example.com"
+    password: "$2a$10$dXJ3SW6G7P50lGmMkkmwe.20cQQubK3.HZWzG3YB1tlRy.fqvM/BG"
+    registeredAt: "2024-02-20T14:30:00"
+- model: client
+  pk: 1003
+  fields:
+    channelId: "1001"
+    firstName: "Мария"
+    lastName: "Сидорова"
+    middleName: "Александровна"
+    phone: "+79991000003"
+    email: "maria@example.com"
+    password: "$2a$10$dXJ3SW6G7P50lGmMkkmwe.20cQQubK3.HZWzG3YB1tlRy.fqvM/BG"
+    registeredAt: "2024-03-10T09:15:00"
+- model: client
+  pk: 1004
+  fields:
+    channelId: "1003"
+    firstName: "Анна"
+    lastName: "Смирнова"
+    middleName: "Сергеевна"
+    phone: "+79991000004"
+    email: "anna@example.com"
+    password: "$2a$10$dXJ3SW6G7P50lGmMkkmwe.20cQQubK3.HZWzG3YB1tlRy.fqvM/BG"
+    registeredAt: "2024-04-05T18:45:00"
+
+# ─── Кладовки (50): 40 свободных + 10 занятых ───────────────────────────────
+# Адрес 1 (1001): 1001-1015 свободных, 1016-1020 занятых
+# Адрес 2 (1002): 1021-1035 свободных, 1036-1040 занятых
+# Адрес 3 (1003): 1041-1050 свободных
+
+# Адрес 1 — свободные (15)
+- model: storage_unit
+  pk: 1001
+  fields: { address: 1001, number: "A-101", area: 5, isPublished: true }
+- model: storage_unit
+  pk: 1002
+  fields: { address: 1001, number: "A-102", area: 5, isPublished: true }
+- model: storage_unit
+  pk: 1003
+  fields: { address: 1001, number: "A-103", area: 6, isPublished: true }
+- model: storage_unit
+  pk: 1004
+  fields: { address: 1001, number: "A-104", area: 6, isPublished: true }
+- model: storage_unit
+  pk: 1005
+  fields: { address: 1001, number: "A-105", area: 7, isPublished: true }
+- model: storage_unit
+  pk: 1006
+  fields: { address: 1001, number: "A-106", area: 7, isPublished: true }
+- model: storage_unit
+  pk: 1007
+  fields: { address: 1001, number: "A-107", area: 8, isPublished: true }
+- model: storage_unit
+  pk: 1008
+  fields: { address: 1001, number: "A-108", area: 8, isPublished: true }
+- model: storage_unit
+  pk: 1009
+  fields: { address: 1001, number: "A-109", area: 9, isPublished: true }
+- model: storage_unit
+  pk: 1010
+  fields: { address: 1001, number: "A-110", area: 9, isPublished: true }
+- model: storage_unit
+  pk: 1011
+  fields: { address: 1001, number: "A-111", area: 10, isPublished: true }
+- model: storage_unit
+  pk: 1012
+  fields: { address: 1001, number: "A-112", area: 10, isPublished: true }
+- model: storage_unit
+  pk: 1013
+  fields: { address: 1001, number: "A-113", area: 11, isPublished: true }
+- model: storage_unit
+  pk: 1014
+  fields: { address: 1001, number: "A-114", area: 11, isPublished: true }
+- model: storage_unit
+  pk: 1015
+  fields: { address: 1001, number: "A-115", area: 12, isPublished: true }
+
+# Адрес 1 — занятые (5)
+- model: storage_unit
+  pk: 1016
+  fields: { address: 1001, number: "A-116", area: 5, isPublished: false }
+- model: storage_unit
+  pk: 1017
+  fields: { address: 1001, number: "A-117", area: 6, isPublished: false }
+- model: storage_unit
+  pk: 1018
+  fields: { address: 1001, number: "A-118", area: 7, isPublished: false }
+- model: storage_unit
+  pk: 1019
+  fields: { address: 1001, number: "A-119", area: 8, isPublished: false }
+- model: storage_unit
+  pk: 1020
+  fields: { address: 1001, number: "A-120", area: 9, isPublished: false }
+
+# Адрес 2 — свободные (15)
+- model: storage_unit
+  pk: 1021
+  fields: { address: 1002, number: "B-201", area: 5, isPublished: true }
+- model: storage_unit
+  pk: 1022
+  fields: { address: 1002, number: "B-202", area: 5, isPublished: true }
+- model: storage_unit
+  pk: 1023
+  fields: { address: 1002, number: "B-203", area: 6, isPublished: true }
+- model: storage_unit
+  pk: 1024
+  fields: { address: 1002, number: "B-204", area: 6, isPublished: true }
+- model: storage_unit
+  pk: 1025
+  fields: { address: 1002, number: "B-205", area: 7, isPublished: true }
+- model: storage_unit
+  pk: 1026
+  fields: { address: 1002, number: "B-206", area: 7, isPublished: true }
+- model: storage_unit
+  pk: 1027
+  fields: { address: 1002, number: "B-207", area: 8, isPublished: true }
+- model: storage_unit
+  pk: 1028
+  fields: { address: 1002, number: "B-208", area: 8, isPublished: true }
+- model: storage_unit
+  pk: 1029
+  fields: { address: 1002, number: "B-209", area: 9, isPublished: true }
+- model: storage_unit
+  pk: 1030
+  fields: { address: 1002, number: "B-210", area: 9, isPublished: true }
+- model: storage_unit
+  pk: 1031
+  fields: { address: 1002, number: "B-211", area: 10, isPublished: true }
+- model: storage_unit
+  pk: 1032
+  fields: { address: 1002, number: "B-212", area: 10, isPublished: true }
+- model: storage_unit
+  pk: 1033
+  fields: { address: 1002, number: "B-213", area: 11, isPublished: true }
+- model: storage_unit
+  pk: 1034
+  fields: { address: 1002, number: "B-214", area: 11, isPublished: true }
+- model: storage_unit
+  pk: 1035
+  fields: { address: 1002, number: "B-215", area: 12, isPublished: true }
+
+# Адрес 2 — занятые (5)
+- model: storage_unit
+  pk: 1036
+  fields: { address: 1002, number: "B-216", area: 5, isPublished: false }
+- model: storage_unit
+  pk: 1037
+  fields: { address: 1002, number: "B-217", area: 6, isPublished: false }
+- model: storage_unit
+  pk: 1038
+  fields: { address: 1002, number: "B-218", area: 7, isPublished: false }
+- model: storage_unit
+  pk: 1039
+  fields: { address: 1002, number: "B-219", area: 8, isPublished: false }
+- model: storage_unit
+  pk: 1040
+  fields: { address: 1002, number: "B-220", area: 9, isPublished: false }
+
+# Адрес 3 — свободные (10)
+- model: storage_unit
+  pk: 1041
+  fields: { address: 1003, number: "C-301", area: 5, isPublished: true }
+- model: storage_unit
+  pk: 1042
+  fields: { address: 1003, number: "C-302", area: 6, isPublished: true }
+- model: storage_unit
+  pk: 1043
+  fields: { address: 1003, number: "C-303", area: 7, isPublished: true }
+- model: storage_unit
+  pk: 1044
+  fields: { address: 1003, number: "C-304", area: 8, isPublished: true }
+- model: storage_unit
+  pk: 1045
+  fields: { address: 1003, number: "C-305", area: 9, isPublished: true }
+- model: storage_unit
+  pk: 1046
+  fields: { address: 1003, number: "C-306", area: 10, isPublished: true }
+- model: storage_unit
+  pk: 1047
+  fields: { address: 1003, number: "C-307", area: 11, isPublished: true }
+- model: storage_unit
+  pk: 1048
+  fields: { address: 1003, number: "C-308", area: 12, isPublished: true }
+- model: storage_unit
+  pk: 1049
+  fields: { address: 1003, number: "C-309", area: 13, isPublished: true }
+- model: storage_unit
+  pk: 1050
+  fields: { address: 1003, number: "C-310", area: 14, isPublished: true }
+
+# ─── Реквизиты оплаты (3) ───────────────────────────────────────────────────
+- model: payment_detail
+  pk: 1001
+  fields: { detailType: "CARD", account: "****1234", bank: "Tinkoff", validUntil: "2028-01-01T00:00:00" }
+- model: payment_detail
+  pk: 1002
+  fields: { detailType: "CARD", account: "****5678", bank: "Sberbank", validUntil: "2027-06-01T00:00:00" }
+- model: payment_detail
+  pk: 1003
+  fields: { detailType: "BANK_ACCOUNT", account: "40702810100000012345", bank: "ВТБ", validUntil: null }
+
+# ─── Договоры (10 — на занятых юнитах) ──────────────────────────────────────
+- model: agreement
+  pk: 1001
+  fields: { client: 1001, storageUnit: 1016, number: "A-2024-001", startDate: "2024-11-01T10:00:00", endDate: "2025-11-01T10:00:00", status: "ACTIVE" }
+- model: agreement
+  pk: 1002
+  fields: { client: 1002, storageUnit: 1017, number: "A-2024-002", startDate: "2024-11-05T12:00:00", endDate: "2025-11-05T12:00:00", status: "ACTIVE" }
+- model: agreement
+  pk: 1003
+  fields: { client: 1003, storageUnit: 1018, number: "A-2024-003", startDate: "2024-11-10T14:30:00", endDate: "2025-11-10T14:30:00", status: "ACTIVE" }
+- model: agreement
+  pk: 1004
+  fields: { client: 1004, storageUnit: 1019, number: "A-2024-004", startDate: "2024-11-15T09:00:00", endDate: "2025-11-15T09:00:00", status: "ACTIVE" }
+- model: agreement
+  pk: 1005
+  fields: { client: 1001, storageUnit: 1020, number: "A-2024-005", startDate: "2024-11-20T16:45:00", endDate: "2025-11-20T16:45:00", status: "ACTIVE" }
+- model: agreement
+  pk: 1006
+  fields: { client: 1002, storageUnit: 1036, number: "A-2024-006", startDate: "2024-12-01T10:00:00", endDate: "2025-12-01T10:00:00", status: "ACTIVE" }
+- model: agreement
+  pk: 1007
+  fields: { client: 1003, storageUnit: 1037, number: "A-2024-007", startDate: "2024-12-03T11:30:00", endDate: "2025-12-03T11:30:00", status: "ACTIVE" }
+- model: agreement
+  pk: 1008
+  fields: { client: 1004, storageUnit: 1038, number: "A-2024-008", startDate: "2024-12-05T13:00:00", endDate: "2025-12-05T13:00:00", status: "ACTIVE" }
+- model: agreement
+  pk: 1009
+  fields: { client: 1001, storageUnit: 1039, number: "A-2024-009", startDate: "2024-12-07T15:15:00", endDate: "2025-12-07T15:15:00", status: "ACTIVE" }
+- model: agreement
+  pk: 1010
+  fields: { client: 1002, storageUnit: 1040, number: "A-2024-010", startDate: "2024-12-10T17:00:00", endDate: "2025-12-10T17:00:00", status: "ACTIVE" }
+
+# ─── Платежи (20 — по 2 на договор) ─────────────────────────────────────────
+- model: payment
+  pk: 1001
+  fields: { agreement: 1001, paymentDetail: 1001, amount: 5000, paidAt: "2024-11-01T10:15:00", paymentType: "CARD", status: "PAID" }
+- model: payment
+  pk: 1002
+  fields: { agreement: 1001, paymentDetail: 1001, amount: 5000, paidAt: "2024-12-01T10:15:00", paymentType: "CARD", status: "PAID" }
+- model: payment
+  pk: 1003
+  fields: { agreement: 1002, paymentDetail: 1002, amount: 5000, paidAt: "2024-11-05T12:10:00", paymentType: "CARD", status: "PAID" }
+- model: payment
+  pk: 1004
+  fields: { agreement: 1002, paymentDetail: 1002, amount: 5000, paidAt: "2024-12-05T12:10:00", paymentType: "CARD", status: "PAID" }
+- model: payment
+  pk: 1005
+  fields: { agreement: 1003, paymentDetail: 1003, amount: 5000, paidAt: "2024-11-10T14:40:00", paymentType: "BANK_TRANSFER", status: "PAID" }
+- model: payment
+  pk: 1006
+  fields: { agreement: 1003, paymentDetail: 1003, amount: 5000, paidAt: "2024-12-10T14:40:00", paymentType: "BANK_TRANSFER", status: "PAID" }
+- model: payment
+  pk: 1007
+  fields: { agreement: 1004, paymentDetail: 1001, amount: 5000, paidAt: "2024-11-15T09:05:00", paymentType: "CARD", status: "PAID" }
+- model: payment
+  pk: 1008
+  fields: { agreement: 1004, paymentDetail: 1001, amount: 5000, paidAt: "2024-12-15T09:05:00", paymentType: "CARD", status: "PAID" }
+- model: payment
+  pk: 1009
+  fields: { agreement: 1005, paymentDetail: 1002, amount: 5000, paidAt: "2024-11-20T16:50:00", paymentType: "CARD", status: "PAID" }
+- model: payment
+  pk: 1010
+  fields: { agreement: 1005, paymentDetail: 1002, amount: 5000, paidAt: "2024-12-20T16:50:00", paymentType: "CARD", status: "PAID" }
+- model: payment
+  pk: 1011
+  fields: { agreement: 1006, paymentDetail: 1001, amount: 5000, paidAt: "2024-12-01T10:20:00", paymentType: "CARD", status: "PAID" }
+- model: payment
+  pk: 1012
+  fields: { agreement: 1006, paymentDetail: 1001, amount: 5000, paidAt: "2025-01-01T10:20:00", paymentType: "CARD", status: "PENDING" }
+- model: payment
+  pk: 1013
+  fields: { agreement: 1007, paymentDetail: 1003, amount: 5000, paidAt: "2024-12-03T11:45:00", paymentType: "BANK_TRANSFER", status: "PAID" }
+- model: payment
+  pk: 1014
+  fields: { agreement: 1007, paymentDetail: 1003, amount: 5000, paidAt: null, paymentType: "BANK_TRANSFER", status: "PENDING" }
+- model: payment
+  pk: 1015
+  fields: { agreement: 1008, paymentDetail: 1002, amount: 5000, paidAt: "2024-12-05T13:10:00", paymentType: "CARD", status: "PAID" }
+- model: payment
+  pk: 1016
+  fields: { agreement: 1008, paymentDetail: 1002, amount: 5000, paidAt: "2025-01-05T13:10:00", paymentType: "CARD", status: "PENDING" }
+- model: payment
+  pk: 1017
+  fields: { agreement: 1009, paymentDetail: 1001, amount: 5000, paidAt: "2024-12-07T15:25:00", paymentType: "CARD", status: "PAID" }
+- model: payment
+  pk: 1018
+  fields: { agreement: 1009, paymentDetail: 1001, amount: 5000, paidAt: null, paymentType: "CARD", status: "FAILED" }
+- model: payment
+  pk: 1019
+  fields: { agreement: 1010, paymentDetail: 1002, amount: 5000, paidAt: "2024-12-10T17:05:00", paymentType: "CARD", status: "PAID" }
+- model: payment
+  pk: 1020
+  fields: { agreement: 1010, paymentDetail: 1002, amount: 5000, paidAt: "2025-01-10T17:05:00", paymentType: "CARD", status: "PENDING" }
+
+# ─── Заявки (20 — разные статусы) ───────────────────────────────────────────
+# 1-4: NEW (свободные юниты, ждут одобрения)
+- model: request
+  pk: 1001
+  fields: { client: 1001, storageUnit: 1001, status: 1001, type: 1001, createdAt: "2024-12-15T09:00:00", processedAt: null, months: 3, paymentType: "UPFRONT", totalAmount: "13500" }
+- model: request
+  pk: 1002
+  fields: { client: 1002, storageUnit: 1002, status: 1001, type: 1001, createdAt: "2024-12-16T10:30:00", processedAt: null, months: 6, paymentType: "MONTHLY", totalAmount: "24000" }
+- model: request
+  pk: 1003
+  fields: { client: 1003, storageUnit: 1003, status: 1001, type: 1001, createdAt: "2024-12-17T11:45:00", processedAt: null, months: 1, paymentType: "UPFRONT", totalAmount: "5000" }
+- model: request
+  pk: 1004
+  fields: { client: 1004, storageUnit: 1004, status: 1001, type: 1001, createdAt: "2024-12-18T14:20:00", processedAt: null, months: 12, paymentType: "UPFRONT", totalAmount: "42000" }
+
+# 5-7: APPROVED (юниты скрыты, но ещё не оплачено)
+- model: request
+  pk: 1005
+  fields: { client: 1001, storageUnit: 1005, status: 1002, type: 1001, createdAt: "2024-12-10T09:00:00", processedAt: "2024-12-10T10:00:00", months: 3, paymentType: "UPFRONT", totalAmount: "13500" }
+- model: request
+  pk: 1006
+  fields: { client: 1002, storageUnit: 1006, status: 1002, type: 1001, createdAt: "2024-12-11T13:00:00", processedAt: "2024-12-11T14:00:00", months: 6, paymentType: "UPFRONT", totalAmount: "24000" }
+- model: request
+  pk: 1007
+  fields: { client: 1003, storageUnit: 1007, status: 1002, type: 1001, createdAt: "2024-12-12T15:30:00", processedAt: "2024-12-12T16:00:00", months: 1, paymentType: "UPFRONT", totalAmount: "5000" }
+
+# 8-10: PAID
+- model: request
+  pk: 1008
+  fields: { client: 1004, storageUnit: 1008, status: 1003, type: 1001, createdAt: "2024-12-08T10:00:00", processedAt: "2024-12-08T11:00:00", months: 3, paymentType: "UPFRONT", totalAmount: "13500" }
+- model: request
+  pk: 1009
+  fields: { client: 1001, storageUnit: 1009, status: 1003, type: 1001, createdAt: "2024-12-09T14:00:00", processedAt: "2024-12-09T15:00:00", months: 6, paymentType: "UPFRONT", totalAmount: "24000" }
+- model: request
+  pk: 1010
+  fields: { client: 1002, storageUnit: 1010, status: 1003, type: 1001, createdAt: "2024-12-10T16:00:00", processedAt: "2024-12-10T17:00:00", months: 1, paymentType: "UPFRONT", totalAmount: "5000" }
+
+# 11-13: ACTIVE (занятые юниты 1016-1018, 1036-1037 — уже есть договоры)
+- model: request
+  pk: 1011
+  fields: { client: 1001, storageUnit: 1016, status: 1004, type: 1001, createdAt: "2024-10-25T10:00:00", processedAt: "2024-10-26T09:00:00", months: 12, paymentType: "MONTHLY", totalAmount: "42000" }
+- model: request
+  pk: 1012
+  fields: { client: 1002, storageUnit: 1017, status: 1004, type: 1001, createdAt: "2024-10-28T12:00:00", processedAt: "2024-10-29T09:00:00", months: 12, paymentType: "MONTHLY", totalAmount: "42000" }
+- model: request
+  pk: 1013
+  fields: { client: 1003, storageUnit: 1018, status: 1004, type: 1001, createdAt: "2024-11-05T14:00:00", processedAt: "2024-11-06T10:00:00", months: 12, paymentType: "MONTHLY", totalAmount: "42000" }
+
+# 14-15: REJECTED
+- model: request
+  pk: 1014
+  fields: { client: 1004, storageUnit: 1011, status: 1005, type: 1001, createdAt: "2024-12-01T09:00:00", processedAt: "2024-12-01T10:30:00", months: 3, paymentType: "UPFRONT", totalAmount: "13500" }
+- model: request
+  pk: 1015
+  fields: { client: 1001, storageUnit: 1012, status: 1005, type: 1001, createdAt: "2024-12-02T11:00:00", processedAt: "2024-12-02T12:00:00", months: 1, paymentType: "UPFRONT", totalAmount: "5000" }
+
+# 16-17: CANCELLED
+- model: request
+  pk: 1016
+  fields: { client: 1002, storageUnit: 1013, status: 1006, type: 1001, createdAt: "2024-11-15T10:00:00", processedAt: null, months: 3, paymentType: "UPFRONT", totalAmount: "13500" }
+- model: request
+  pk: 1017
+  fields: { client: 1003, storageUnit: 1014, status: 1006, type: 1001, createdAt: "2024-11-18T13:00:00", processedAt: null, months: 6, paymentType: "UPFRONT", totalAmount: "24000" }
+
+# 18-20: CLOSED / EXPIRED (история)
+- model: request
+  pk: 1018
+  fields: { client: 1004, storageUnit: 1015, status: 1007, type: 1001, createdAt: "2024-05-01T10:00:00", processedAt: "2024-05-02T09:00:00", months: 6, paymentType: "UPFRONT", totalAmount: "24000" }
+- model: request
+  pk: 1019
+  fields: { client: 1001, storageUnit: 1041, status: 1007, type: 1001, createdAt: "2024-04-10T12:00:00", processedAt: "2024-04-11T09:00:00", months: 3, paymentType: "UPFRONT", totalAmount: "13500" }
+- model: request
+  pk: 1020
+  fields: { client: 1002, storageUnit: 1042, status: 1008, type: 1001, createdAt: "2024-03-01T10:00:00", processedAt: "2024-03-02T09:00:00", months: 3, paymentType: "UPFRONT", totalAmount: "13500" }

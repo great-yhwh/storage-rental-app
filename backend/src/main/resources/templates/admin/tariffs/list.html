@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/base :: layout('Тарифы', 'tariffs', null, ~{::content})}">
+<body>
+<div th:fragment="content">
+
+  <div th:replace="~{admin/fragments/ui :: pageHeader('Тарифы аренды', 'Управление стоимостью боксов и сезонными тарифами', '/admin/tariffs/new', '+ Новый тариф')}"></div>
+
+  <div class="admin-module">
+    <table class="admin-table">
+      <thead>
+      <tr>
+        <th>ID</th>
+        <th>Название тарифа</th>
+        <th>Месячная цена</th>
+        <th>Период (Месяц)</th>
+        <th>Описание</th>
+        <th>Действия</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr th:each="tariff : ${tariffs}">
+        <td th:text="${tariff.id}">1</td>
+        <td><strong th:text="${tariff.name}">Базовый</strong></td>
+        <td th:text="${tariff.monthlyPrice + ' ₽ / мес.'}">3500 ₽</td>
+        <td>
+          <span th:if="${tariff.period}" th:text="${'Месяц ' + tariff.period.month}" class="badge badge-info">01</span>
+          <span th:unless="${tariff.period}" class="text-muted">—</span>
+        </td>
+        <td class="text-muted" th:text="${tariff.description ?: '—'}">Описание</td>
+        <td class="table-actions">
+          <a th:href="@{'/admin/tariffs/' + ${tariff.id} + '/edit'}" class="btn btn-sm btn-outline-primary">Изменить</a>
+          <div th:replace="~{admin/fragments/ui :: deleteButton('/admin/tariffs/' + ${tariff.id} + '/delete', 'Удалить тариф ' + ${tariff.name} + '?')}"></div>
+        </td>
+      </tr>
+      <tr th:if="${#lists.isEmpty(tariffs)}">
+        <td colspan="6" class="text-center text-muted">Тарифы еще не созданы</td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+</body>
+</html>

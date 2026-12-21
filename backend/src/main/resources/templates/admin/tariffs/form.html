@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/base :: layout('Редактирование тарифа', 'tariffs', null, ~{::content})}">
+<body>
+<div th:fragment="content">
+
+  <div class="admin-module form-module-narrow">
+    <h2 class="module-title" th:text="${tariff.id != null} ? 'Редактирование тарифа' : 'Новый тариф'">Тариф</h2>
+
+    <form th:action="@{/admin/tariffs/save}" method="post">
+      <input type="hidden" name="id" th:value="${tariff.id}" />
+
+      <div th:replace="~{admin/fragments/ui :: input('Название тарифа', 'name', ${tariff.name}, 'text', true, 'Например: Зимний сезонный')}"></div>
+      <div th:replace="~{admin/fragments/ui :: input('Цена в месяц (₽)', 'monthlyPrice', ${tariff.monthlyPrice}, 'number', true, '3500')}"></div>
+
+      <div th:replace="~{admin/fragments/ui :: select('Период тарифа', 'periodId', ${tariff.period?.id}, ${periods}, 'id', 'month', false, '-- Без привязки к месяцу --')}"></div>
+      <div th:replace="~{admin/fragments/ui :: textarea('Описание', 'description', ${tariff.description}, 3, 'Условия применения тарифа...')}"></div>
+
+      <div class="form-actions-bar">
+        <button type="submit" class="btn btn-primary">Сохранить</button>
+        <a th:href="@{/admin/tariffs}" class="btn btn-outline-secondary">Отмена</a>
+      </div>
+    </form>
+  </div>
+
+</div>
+</body>
+</html>

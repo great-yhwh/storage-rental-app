@@ -1,6 +1,34 @@
-# OSX
-#
 .DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.cursor/
+*.iml
+*.iws
+*.ipr
+.run/
+out/
+*.env
+*.env.*
+!.env.example
+*.pem
+.k8s/secrets.yaml
+*.log
+*.bak
+files/
+db/
+**/node_modules/
+**/target/
+infra/nginx/certs/*
+!infra/nginx/certs/.gitkeep
+target/
+.git/
+HELP.md
+mvnw
+mvnw.cmd
+.mvn
+allure-results
+.allure
 
 # Xcode
 #
@@ -24,11 +52,9 @@ DerivedData
 
 # Android/IntelliJ
 #
-build/
 .idea
 .gradle
 local.properties
-*.iml
 *.hprof
 .cxx/
 *.keystore

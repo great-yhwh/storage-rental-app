@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:fragment="layout(title, activeTab, breadcrumbs, content)">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title + ' | Склад Аренда'}">Панель администратора</title>
+    <link rel="stylesheet" th:href="@{/css/base.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body class="admin-body">
+
+<!-- Главная панель навигации -->
+<header class="admin-header">
+    <div class="admin-header-brand">
+        <span class="brand-logo-circle">📦</span>
+        <span class="brand-title">Склад Админ</span>
+    </div>
+    <div class="admin-header-user">
+        <span class="user-greeting">Панель управления</span>
+        <form th:action="@{/admin-logout}" method="post" class="inline-form">
+            <button type="submit" class="btn btn-sm btn-outline-danger">Выход</button>
+        </form>
+    </div>
+</header>
+
+<!-- Горизонтальная панель вкладок -->
+<nav class="admin-nav-bar">
+    <div class="nav-container">
+        <a th:href="@{/admin/requests}" th:classappend="${activeTab == 'requests'} ? 'active' : ''" class="nav-link">
+            Заявки
+        </a>
+        <a th:href="@{/admin/units}" th:classappend="${activeTab == 'units'} ? 'active' : ''" class="nav-link">
+            Кладовки
+        </a>
+        <a th:href="@{/admin/addresses}" th:classappend="${activeTab == 'addresses'} ? 'active' : ''" class="nav-link">
+            Адреса
+        </a>
+        <a th:href="@{/admin/tariffs}" th:classappend="${activeTab == 'tariffs'} ? 'active' : ''" class="nav-link">
+            Тарифы
+        </a>
+        <a th:href="@{/admin/clients}" th:classappend="${activeTab == 'clients'} ? 'active' : ''" class="nav-link">
+            Клиенты
+        </a>
+        <a th:href="@{/admin/agreements}" th:classappend="${activeTab == 'agreements'} ? 'active' : ''" class="nav-link">
+            Договоры
+        </a>
+        <a th:href="@{/admin/payments}" th:classappend="${activeTab == 'payments'} ? 'active' : ''" class="nav-link">
+            Платежи
+        </a>
+        <a th:href="@{/admin/dictionaries}" th:classappend="${activeTab == 'dictionaries'} ? 'active' : ''" class="nav-link">
+            Справочники
+        </a>
+    </div>
+</nav>
+
+<!-- Основной контейнер содержимого -->
+<main class="admin-main">
+    <div class="admin-container">
+        <!-- Уведомления об успехе / ошибках -->
+        <div th:if="${message}" class="alert alert-success" th:text="${message}"></div>
+        <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+        <!-- Контент конкретной страницы -->
+        <div th:replace="${content}"></div>
+    </div>
+</main>
+
+</body>
+</html>

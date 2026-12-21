@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/base :: layout('Договоры', 'agreements', null, ~{::content})}">
+<body>
+<div th:fragment="content">
+
+    <div th:replace="~{admin/fragments/ui :: pageHeader('Договоры аренды', 'Фиксация прав аренды кладовок за клиентами', '/admin/agreements/new', '+ Оформить договор')}"></div>
+
+    <div class="admin-module">
+        <table class="admin-table">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Номер</th>
+                <th>Клиент</th>
+                <th>Бокс</th>
+                <th>Период действия</th>
+                <th>Статус</th>
+                <th>Действия</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="agr : ${agreements}">
+                <td th:text="${agr.id}">1</td>
+                <td><strong th:text="${agr.number}">AGR-1001</strong></td>
+                <td>
+                    <span th:if="${agr.client}" th:text="${agr.client.phone + ' (' + (agr.client.firstName ?: '') + ')'}">+7900123</span>
+                    <span th:unless="${agr.client}" class="text-danger">Не указан</span>
+                </td>
+                <td>
+                    <span th:if="${agr.storageUnit}" th:text="${'№' + agr.storageUnit.number + ' (' + agr.storageUnit.area + ' м²)'}">№12 (4 м²)</span>
+                    <span th:unless="${agr.storageUnit}" class="text-danger">Не указан</span>
+                </td>
+                <td th:text="${(agr.startDate != null ? #temporals.format(agr.startDate, 'dd.MM.yyyy') : '—') + ' по ' + (agr.endDate != null ? #temporals.format(agr.endDate, 'dd.MM.yyyy') : 'Бессрочно')}">01.01.2025 по 01.06.2025</td>
+                <td>
+                        <span th:class="${'badge badge-' + (agr.status == 'ACTIVE' ? 'success' : (agr.status == 'CLOSED' ? 'secondary' : 'warning'))}"
+                              th:text="${agr.status ?: 'NEW'}">ACTIVE</span>
+                </td>
+                <td class="table-actions">
+                    <a th:href="@{'/admin/agreements/' + ${agr.id} + '/edit'}" class="btn btn-sm btn-outline-primary">Изменить</a>
+                    <div th:replace="~{admin/fragments/ui :: deleteButton('/admin/agreements/' + ${agr.id} + '/delete', 'Удалить договор?')}"></div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+</div>
+</body>
+</html>

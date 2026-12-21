@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru"
+      th:replace="~{admin/base :: layout('Заявки клиентов', 'requests', null, ~{::content})}">
+<head>
+    <title>Заявки клиентов</title>
+</head>
+<body>
+
+<div th:fragment="content">
+    <h2 class="page-title">Заявки на бронирование</h2>
+
+    <div class="filters">
+        <span class="filters-label">Фильтр:</span>
+        <a th:href="@{/admin/requests}" th:classappend="${currentStatus == null ? 'selected' : ''}">Все (<span th:text="${totalCount}">0</span>)</a>
+        <a th:href="@{/admin/requests(statusCode='PENDING')}" th:classappend="${currentStatus == 'PENDING' ? 'selected' : ''}">Ожидают подтверждения</a>
+        <a th:href="@{/admin/requests(statusCode='APPROVED')}" th:classappend="${currentStatus == 'APPROVED' ? 'selected' : ''}">Оплачены / Активны</a>
+    </div>
+
+    <div class="table-container">
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Клиент</th>
+                <th>Телефон</th>
+                <th>Бокс</th>
+                <th>Адрес склада</th>
+                <th>Статус</th>
+                <th>Действие</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="r : ${requests}">
+                <td>
+                    <a th:href="@{/admin/requests/{id}(id=${r.id})}" class="link-id" th:text="'#' + ${r.id}">#1</a>
+                </td>
+                <td th:text="${r.client != null ? (r.client.firstName + ' ' + (r.client.lastName != null ? r.client.lastName : '')) : '—'}">Иван</td>
+                <td th:text="${r.client != null ? r.client.phone : '—'}">+7 999 000-00-00</td>
+                <td>
+                    <a th:if="${r.storageUnit != null}" th:href="@{/admin/units/{id}(id=${r.storageUnit.id})}" class="link-id" title="Открыть карточку кладовки">
+                        <b th:text="${r.storageUnit.number}">A-101</b>
+                    </a>
+                    <span th:if="${r.storageUnit == null}">—</span>
+                </td>
+                <td>
+                    <a th:if="${r.storageUnit != null and r.storageUnit.address != null}" th:href="@{/admin/addresses/{id}(id=${r.storageUnit.address.id})}" class="link-id" title="Открыть карточку адреса">
+                        <span th:text="${r.storageUnit.address.street + (r.storageUnit.address.block != null ? ', ' + r.storageUnit.address.block : '')}">ул. Ленина</span>
+                    </a>
+                    <span th:if="${r.storageUnit == null or r.storageUnit.address == null}">—</span>
+                </td>
+                <td>
+                    <span th:if="${r.status != null and (r.status.code == 'PENDING' or r.status.code == 'CREATED')}" class="status-badge status-pending" th:text="${r.status.name}">В обработке</span>
+                    <span th:if="${r.status != null and (r.status.code == 'APPROVED' or r.status.code == 'PAID')}" class="status-badge status-approved" th:text="${r.status.name}">Оплачено</span>
+                    <span th:if="${r.status != null and (r.status.code == 'REJECTED' or r.status.code == 'CANCELLED')}" class="status-badge status-rejected" th:text="${r.status.name}">Отклонено</span>
+                </td>
+                <td>
+                    <a th:href="@{/admin/requests/{id}(id=${r.id})}" class="btn btn-toggle">Открыть заявку ›</a>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(requests)}">
+                <td colspan="7" class="empty-row">Заявок пока нет</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+</body>
+</html>

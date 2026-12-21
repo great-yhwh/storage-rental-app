@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/base :: layout('Платеж', 'payments', null, ~{::content})}">
+<body>
+<div th:fragment="content">
+
+  <div class="admin-module form-module-narrow">
+    <h2 class="module-title" th:text="${payment.id != null} ? 'Редактирование платежа' : 'Внесение платежа'">Платеж</h2>
+
+    <form th:action="@{/admin/payments/save}" method="post">
+      <input type="hidden" name="id" th:value="${payment.id}" />
+
+      <div th:replace="~{admin/fragments/ui :: select('Договор', 'agreementId', ${payment.agreement?.id}, ${agreements}, 'id', 'number', true, '-- Выберите договор --')}"></div>
+      <div th:replace="~{admin/fragments/ui :: input('Сумма (₽)', 'amount', ${payment.amount}, 'number', true, '5000')}"></div>
+      <div th:replace="~{admin/fragments/ui :: input('Способ оплаты (CARD, CASH, BANK_TRANSFER)', 'paymentType', ${payment.paymentType ?: 'CARD'}, 'text', true, 'CARD')}"></div>
+      <div th:replace="~{admin/fragments/ui :: input('Статус платежа (PAID, PENDING, FAILED)', 'status', ${payment.status ?: 'PAID'}, 'text', true, 'PAID')}"></div>
+
+      <div class="form-actions-bar">
+        <button type="submit" class="btn btn-primary">Сохранить</button>
+        <a th:href="@{/admin/payments}" class="btn btn-outline-secondary">Отмена</a>
+      </div>
+    </form>
+  </div>
+
+</div>
+</body>
+</html>

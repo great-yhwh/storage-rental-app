@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>UI Fragments</title></head>
+<body>
+
+<!-- Заголовок страницы с кнопкой действия -->
+<div th:fragment="pageHeader(title, subtitle, actionUrl, actionText)" class="header-action-group">
+  <div>
+    <h1 class="page-title" th:text="${title}">Заголовок</h1>
+    <p class="text-muted" th:if="${subtitle}" th:text="${subtitle}">Подзаголовок</p>
+  </div>
+  <a th:if="${actionUrl}" th:href="${actionUrl}" class="btn btn-primary" th:text="${actionText}">
+    + Добавить
+  </a>
+</div>
+
+<!-- Текстовое поле ввода -->
+<div th:fragment="input(label, name, value, type, required, placeholder)" class="form-group">
+  <label class="form-label" th:for="${name}">
+    <span th:text="${label}">Метка</span>
+    <span th:if="${required}" class="text-danger">*</span>
+  </label>
+  <input class="form-control"
+         th:type="${type ?: 'text'}"
+         th:id="${name}"
+         th:name="${name}"
+         th:value="${value}"
+         th:placeholder="${placeholder ?: ''}"
+         th:required="${required ?: false}" />
+</div>
+
+<!-- Многострочное поле ввода (Textarea) -->
+<div th:fragment="textarea(label, name, value, rows, placeholder)" class="form-group">
+  <label class="form-label" th:for="${name}" th:text="${label}">Метка</label>
+  <textarea class="form-control"
+            th:id="${name}"
+            th:name="${name}"
+            th:rows="${rows ?: 3}"
+            th:placeholder="${placeholder ?: ''}"
+            th:text="${value}"></textarea>
+</div>
+
+<!-- Выпадающий список Select -->
+<div th:fragment="select(label, name, selectedValue, items, valueAttr, textAttr, required, nullOption)" class="form-group">
+  <label class="form-label" th:for="${name}">
+    <span th:text="${label}">Метка</span>
+    <span th:if="${required}" class="text-danger">*</span>
+  </label>
+  <select class="form-control" th:id="${name}" th:name="${name}" th:required="${required ?: false}">
+    <option th:if="${nullOption}" value="" th:text="${nullOption}">-- Не выбрано --</option>
+    <option th:each="item : ${items}"
+            th:value="${item[valueAttr]}"
+            th:text="${item[textAttr]}"
+            th:selected="${item[valueAttr] != null and selectedValue != null and item[valueAttr].toString() == selectedValue.toString()}">
+    </option>
+  </select>
+</div>
+
+<!-- Чекбокс / Toggle -->
+<div th:fragment="checkbox(label, name, checked)" class="form-group form-check-group">
+  <input type="checkbox"
+         class="form-check-input"
+         th:id="${name}"
+         th:name="${name}"
+         value="true"
+         th:checked="${checked ?: false}" />
+  <label class="form-check-label" th:for="${name}" th:text="${label}">Метка</label>
+</div>
+
+<!-- Бейдж статуса -->
+<span th:fragment="badge(text, variant)"
+      th:class="${'badge badge-' + (variant ?: 'secondary')}"
+      th:text="${text}">
+        Статус
+    </span>
+
+<!-- Кнопка удаления в таблице -->
+<form th:fragment="deleteButton(actionUrl, confirmText)"
+      th:action="${actionUrl}"
+      method="post"
+      class="inline-form"
+      th:attr="data-confirm=${confirmText ?: 'Вы уверены, что хотите удалить запись?'}"
+      onsubmit="return confirm(this.dataset.confirm);">
+  <button type="submit" class="btn btn-sm btn-danger">Удалить</button>
+</form>
+
+<!-- Кнопка выхода из админки (POST + CSRF через th:action) -->
+<form th:fragment="logoutButton" th:action="@{/admin-logout}" method="post" class="inline-form">
+  <button type="submit" class="btn btn-logout">Выйти</button>
+</form>
+
+<!-- Кнопка выхода в стиле ссылки (для хедера/меню) -->
+<form th:fragment="logoutLink(label)" th:action="@{/admin-logout}" method="post" class="inline-form">
+  <button type="submit" class="link-button" th:text="${label ?: 'Выйти'}">Выйти</button>
+</form>
+
+</body>
+</html>

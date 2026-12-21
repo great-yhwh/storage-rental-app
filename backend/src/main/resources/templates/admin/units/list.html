@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru"
+      th:replace="~{admin/base :: layout('Кладовки', 'units', null, ~{::#page-content})}">
+<body>
+
+<div id="page-content">
+    <h2 class="page-title">Список кладовок</h2>
+
+    <div class="table-container">
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Номер бокса</th>
+                <th>Адрес склада</th>
+                <th>Площадь</th>
+                <th>Статус</th>
+                <th>Действие</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="u : ${units}">
+                <td>
+                    <a th:href="@{/admin/units/{id}(id=${u.id})}" class="link-id" th:text="${u.id}">1</a>
+                </td>
+                <td>
+                    <a th:href="@{/admin/units/{id}(id=${u.id})}" class="link-id">
+                        <b th:text="${u.number}">A-101</b>
+                    </a>
+                </td>
+                <td>
+                    <a th:if="${u.address != null}" th:href="@{/admin/addresses/{id}(id=${u.address.id})}" class="link-id" title="Перейти в карточку адреса">
+                        <span th:text="${u.address.street + (u.address.block != null ? ', ' + u.address.block : '')}">ул. Ленина</span>
+                    </a>
+                    <span th:if="${u.address == null}">—</span>
+                </td>
+                <td th:text="${u.area + ' м²'}">4 м²</td>
+                <td>
+                    <span th:if="${u.isPublished == true}" class="badge badge-free">Свободен</span>
+                    <span th:if="${u.isPublished == false or u.isPublished == null}" class="badge badge-occupied">Занят</span>
+                </td>
+                <td>
+                    <a th:href="@{/admin/units/{id}(id=${u.id})}" class="btn btn-toggle">Карточка кладовки ›</a>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(units)}">
+                <td colspan="6" class="empty-row">Боксов пока нет</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,79 +1,265 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# Storage Rental App
 
-# Getting Started
+Сервис аренды кладовок: **backend** на Spring Boot + **мобильный клиент** на React Native + **веб-панель администратора** (Thymeleaf).
 
->**Note**: Make sure you have completed the [React Native - Environment Setup](https://reactnative.dev/docs/environment-setup) instructions till "Creating a new application" step, before proceeding.
+## Стек
 
-## Step 1: Start the Metro Server
+### Backend
+- **Java 17**, **Spring Boot 3.x**
+- **Spring Security** + **JWT** (аутентификация)
+- **Spring Data JPA** + Hibernate
+- **PostgreSQL 15** (основная БД)
+- **Redis 7** (кэш, pub/sub для WebSocket)
+- **WebSocket** (горизонтальное масштабирование через Redis Pub/Sub)
+- **Thymeleaf** (веб-админка)
+- **Swagger / OpenAPI 3**
+- **BCrypt** (хеширование паролей)
+- **Maven**
 
-First, you will need to start **Metro**, the JavaScript _bundler_ that ships _with_ React Native.
+### Frontend
+- **React Native**
+- **TypeScript**
+- **React Navigation**
+- **AsyncStorage** (хранение JWT)
 
-To start Metro, run the following command from the _root_ of your React Native project:
+### Инфраструктура
+- **Docker**, **Docker Compose**
+- **Nginx** (reverse proxy, rate limit, статика `/uploads/**`)
+- **Makefile**
+
+### Тестирование
+- **JUnit 5** + **Mockito** + **AssertJ**
+- **Allure** (отчёты)
+- **JaCoCo** (покрытие кода)
+- **MockMvc** (controller-тесты)
+
+## Быстрый старт
+
+### Требования
+- Docker + Docker Compose
+- Make (опционально)
+- Node.js 18+ и JDK 17 — для локальной разработки без Docker
+
+### 1. Настроить окружение
 
 ```bash
-# using npm
-npm start
-
-# OR using Yarn
-yarn start
+cp .env.example .env
 ```
 
-## Step 2: Start your Application
+Заполнить `.env`:
 
-Let Metro Bundler run in its _own_ terminal. Open a _new_ terminal from the _root_ of your React Native project. Run the following command to start your _Android_ or _iOS_ app:
+```env
+# Database
+POSTGRES_DB=storage_rental
+POSTGRES_USER=storage
+POSTGRES_PASSWORD=storage_secret
 
-### For Android
+# Redis
+REDIS_PORT=6379
+
+# JWT
+JWT_SECRET=<base64-строка от 32+ байт>
+JWT_EXPIRATION=86400000
+
+# Admin (создаётся при первом старте)
+ADMIN_DEFAULT_USERNAME=admin
+ADMIN_DEFAULT_PASSWORD=admin_secret
+
+# pgAdmin
+PGADMIN_DEFAULT_EMAIL=admin@example.com
+PGADMIN_DEFAULT_PASSWORD=pgadmin_secret
+```
+
+### 2. Запустить dev
 
 ```bash
-# using npm
-npm run android
-
-# OR using Yarn
-yarn android
+make up
+# или
+docker compose up -d --build
 ```
 
-### For iOS
+Первый старт — 30–60 сек (Spring Boot поднимается, Hibernate создаёт таблицы, `AdminDataInitializer` создаёт админа).
+
+### 3. Проверить
 
 ```bash
-# using npm
-npm run ios
-
-# OR using Yarn
-yarn ios
+curl http://localhost:8067/api/v1/storage/available
+curl -I http://localhost:8067/admin-login
 ```
 
-If everything is set up _correctly_, you should see your new app running in your _Android Emulator_ or _iOS Simulator_ shortly provided you have set up your emulator/simulator correctly.
+**Доступы:**
 
-This is one way to run your app — you can also run it directly from within Android Studio and Xcode respectively.
+| Что        | URL                                     |
+|------------|-----------------------------------------|
+| API        | `http://localhost:8067/api/v1/...`      |
+| Swagger UI | `http://localhost:8067/swagger-ui.html` |
+| Админка    | `http://localhost:8067/admin-login`     |
+| pgAdmin    | `http://localhost:5050`                 |
+| WebSocket  | `ws://localhost:8067/ws?token=<JWT>`    |
 
-## Step 3: Modifying your App
+Логин/пароль админа — из `.env`: `ADMIN_DEFAULT_USERNAME` / `ADMIN_DEFAULT_PASSWORD`.
 
-Now that you have successfully run the app, let's modify it.
+### 4. Запустить мобильное приложение
 
-1. Open `App.tsx` in your text editor of choice and edit some lines.
-2. For **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Developer Menu** (<kbd>Ctrl</kbd> + <kbd>M</kbd> (on Window and Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (on macOS)) to see your changes!
+```bash
+cd frontend
+npm install
 
-   For **iOS**: Hit <kbd>Cmd ⌘</kbd> + <kbd>R</kbd> in your iOS Simulator to reload the app and see your changes!
+make mobile-start
 
-## Congratulations! :tada:
+make mobile-android
+```
 
-You've successfully run and modified your React Native App. :partying_face:
+Убедиться, что `frontend/src/config/constants.ts` → `API_BASE_URL` указывает на правильный хост:
+- iOS-симулятор: `http://localhost:8067/api/v1`
+- Android-эмулятор: `http://10.0.2.2:8067/api/v1`
+- Реальное устройство: `http://<IP_машины>:8067/api/v1`
 
-### Now what?
+### 5. Запустить prod
 
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [Introduction to React Native](https://reactnative.dev/docs/getting-started).
+```bash
+docker compose -f docker-compose.yaml -f docker-compose.prod.yml up -d --build
+```
 
-# Troubleshooting
+Отличия prod:
+- Nginx на **порту 80** (переопределяется `NGINX_PORT`)
+- Rate limit на `/api/v1/clients/login` (5/мин), кэш `/uploads/**`, security headers
+- `backend`, `postgres`, `redis` **не торчат наружу** — только внутри `storage-network`
+- `pgadmin` — в профиле `admin` (не запускается по умолчанию)
 
-If you can't get this to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
+Подробнее — [`infra/nginx/README.md`](infra/nginx/README.md).
 
-# Learn More
+## Команды (Makefile)
 
-To learn more about React Native, take a look at the following resources:
+```bash
+make help            
+```
 
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+### Docker
+| Команда             | Что делает                            |
+|---------------------|---------------------------------------|
+| `make up`           | Запустить все контейнеры в фоне       |
+| `make down`         | Остановить все контейнеры             |
+| `make restart`      | Перезапустить (`down` + `up`)         |
+| `make build`        | Пересобрать образы и запустить        |
+| `make logs`         | Логи всех сервисов (follow)           |
+| `make logs-backend` | Логи только backend                   |
+| `make ps`           | Статус контейнеров                    |
+| `make redis-cli`    | Зайти в `redis-cli` внутри контейнера |
+
+### Мобилка
+| Команда               | Что делает                  |
+|-----------------------|-----------------------------|
+| `make mobile-start`   | Запустить Metro Bundler     |
+| `make mobile-android` | Собрать и запустить Android |
+| `make clean`          | Очистить кэш Gradle         |
+
+### Форматирование и проверки
+| Команда             | Что делает                                                |
+|---------------------|-----------------------------------------------------------|
+| `make format`       | Форматировать всё (frontend + backend)                    |
+| `make format-front` | Prettier для frontend                                     |
+| `make format-back`  | Spotless для backend                                      |
+| `make check-front`  | Prettier + TypeScript (без изменений)                     |
+| `make check-back`   | Spotless check                                            |
+| `make check`        | **check-front + check-back + test-back** — перед коммитом |
+| `make pre-commit`   | **format + check + test-back-coverage** — полный прогон   |
+
+### Тесты и отчёты
+| Команда                   | Что делает                                       |
+|---------------------------|--------------------------------------------------|
+| `make test`               | Все тесты (сейчас — backend)                     |
+| `make test-back`          | JUnit + JaCoCo + Allure-results (`clean verify`) |
+| `make test-back-fast`     | Тесты без `clean` (быстрее)                      |
+| `make test-back-serve`    | Тесты + **открыть Allure-отчёт** в браузере      |
+| `make test-back-report`   | Сгенерировать статический Allure-отчёт           |
+| `make test-back-coverage` | Открыть JaCoCo-отчёт в браузере                  |
+| `make coverage`           | Тесты + открыть покрытие                         |
+| `make clean-reports`      | Удалить сгенерированные отчёты                   |
+
+## Структура проекта
+
+```
+storage-rental-app/
+├── backend/                 # Spring Boot приложение
+│   ├── src/main/java/com/storage/rental/
+│   │   ├── config/          # Security, Redis, WebSocket, OpenAPI, ...
+│   │   ├── controller/      # REST + Thymeleaf (AdminController)
+│   │   ├── dto/             # Request/Response DTO (records)
+│   │   ├── entity/          # JPA-сущности (Address, StorageUnit, Request, ...)
+│   │   ├── repository/      # Spring Data репозитории
+│   │   ├── service/         # Бизнес-логика
+│   │   └── websocket/       # WebSocket handler + Redis subscriber
+│   ├── src/main/resources/
+│   │   ├── templates/admin/ # Thymeleaf-шаблоны админки
+│   │   └── application.properties
+│   ├── src/test/java/       # JUnit-тесты (100% покрытие)
+│   ├── Dockerfile
+│   └── pom.xml
+│
+├── frontend/                # React Native (TypeScript)
+│   ├── src/
+│   │   ├── screens/         # Home, Booking, Bookings, Profile, ...
+│   │   ├── services/        # api.ts, websocket.ts
+│   │   ├── components/
+│   │   ├── navigation/
+│   │   └── config/
+│   └── package.json
+│
+├── infra/nginx/             # Reverse proxy
+│   ├── conf.d-dev/          # HTTP, порт 8067, без rate limit
+│   ├── conf.d-prod/         # HTTP, порт 80, rate limit + кэш
+│   └── README.md
+│
+├── docker-compose.yaml          # Dev (базовый)
+├── docker-compose.prod.yml      # Prod-override
+├── Makefile
+├── .env.example
+└── README.md
+```
+
+## API
+
+### Клиентское API (`/api/v1`)
+
+| Метод  | Путь                   | Описание                       | Auth |
+|--------|------------------------|--------------------------------|------|
+| `POST` | `/clients`             | Регистрация                    | —    |
+| `POST` | `/clients/login`       | Вход (возвращает JWT)          | —    |
+| `GET`  | `/clients/me`          | Текущий профиль                | JWT  |
+| `PUT`  | `/clients/profile`     | Обновление ФИО/email           | JWT  |
+| `GET`  | `/storage/available`   | Витрина (опубликованные юниты) | —    |
+| `GET`  | `/storage/units/{id}`  | Детали юнита                   | —    |
+| `POST` | `/storage/requests`    | Создать заявку на аренду       | JWT  |
+| `GET`  | `/storage/my-requests` | Мои заявки                     | JWT  |
+
+**Сумма аренды** рассчитывается **на сервере**: 
+`Tariff.monthlyPrice × months` по тарифу текущего месяца. 
+Клиент `totalAmount` не передаёт — получает рассчитанную сумму в `MyRequestDto`.
+
+### WebSocket
+
+```
+ws://<host>:8067/ws?token=<JWT>
+```
+
+События (через Redis Pub/Sub → все инстансы):
+- `CONNECTED` — при подключении
+- `STORAGE_UPDATE` — витрина обновилась (broadcast)
+- `REQUEST_STATUS_CHANGED` — статус заявки изменился (персонально)
+
+### Админка (Thymeleaf)
+
+| Путь                  | Раздел                                       |
+|-----------------------|----------------------------------------------|
+| `/admin-login`        | Вход (form-login, `ROLE_ADMIN`)              |
+| `/admin/requests`     | Заявки (список, детали, approve/reject)      |
+| `/admin/units`        | Кладовки                                     |
+| `/admin/addresses`    | Адреса                                       |
+| `/admin/tariffs`      | Тарифы                                       |
+| `/admin/clients`      | Клиенты                                      |
+| `/admin/agreements`   | Договоры                                     |
+| `/admin/payments`     | Платежи                                      |
+| `/admin/dictionaries` | Справочники (периоды, каналы, статусы, типы) |
+
+Полное описание — в Swagger UI: `http://localhost:8067/swagger-ui.html`.

@@ -1,0 +1,217 @@
+/* ==========================================================================
+   base.css: Переменные, сброс и общие UI-компоненты
+   ========================================================================== */
+:root {
+    --bg-main: #f8fafc;
+    --bg-card: #ffffff;
+    --text-primary: #0f172a;
+    --text-secondary: #64748b;
+    --border-color: #e2e8f0;
+
+    /* Цветовая палитра */
+    --brand-dark: #1e293b;
+    --brand-nav: #334155;
+    --brand-accent: #c69b65;
+    --brand-accent-hover: #b08550;
+
+    /* Статусы */
+    --success-bg: #ecfdf5;
+    --success-text: #065f46;
+    --success-border: #a7f3d0;
+
+    --warning-bg: #fffbeb;
+    --warning-text: #92400e;
+    --warning-border: #fde68a;
+
+    --danger-bg: #fef2f2;
+    --danger-text: #991b1b;
+    --danger-border: #fecaca;
+
+    /* Дополнительные семантические цвета (для admin.css) */
+    --color-white: #ffffff;
+    --color-primary: var(--brand-accent);
+    --color-slate-100: #f1f5f9;
+    --color-slate-200: #e2e8f0;
+    --color-slate-300: #cbd5e1;
+    --color-slate-400: #94a3b8;
+    --color-slate-500: #64748b;
+    --color-slate-600: #475569;
+    --color-slate-700: #334155;
+    --color-slate-800: #1e293b;
+    --color-slate-900: #0f172a;
+
+    /* Отступы (spacing scale) */
+    --spacing-xs: 4px;
+    --spacing-sm: 8px;
+    --spacing-md: 16px;
+    --spacing-lg: 24px;
+    --spacing-xl: 32px;
+
+    /* Размеры шрифтов */
+    --font-size-xs: 11px;
+    --font-size-sm: 13px;
+    --font-size-md: 14px;
+    --font-size-lg: 16px;
+    --font-size-xl: 22px;
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background-color: var(--bg-main);
+    margin: 0;
+    padding: 0;
+    color: var(--text-primary);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Общие кнопки */
+.btn {
+    padding: 7px 14px;
+    font-size: 12px;
+    border-radius: 5px;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s ease;
+}
+
+.btn-toggle {
+    background-color: #f1f5f9;
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+}
+.btn-toggle:hover { background-color: #e2e8f0; }
+
+.btn-submit {
+    background-color: var(--brand-accent);
+    color: #ffffff;
+}
+.btn-submit:hover { background-color: var(--brand-accent-hover); }
+
+.btn-green { background-color: #10b981; color: #ffffff; }
+.btn-green:hover { background-color: #059669; }
+
+.btn-red { background-color: #ef4444; color: #ffffff; }
+.btn-red:hover { background-color: #dc2626; }
+
+.btn-action {
+    padding: 9px 16px;
+    font-size: 13px;
+}
+
+/* Общие бейджи */
+.status-badge, .badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.status-pending { background-color: var(--warning-bg); color: var(--warning-text); }
+.status-approved, .badge-free { background-color: var(--success-bg); color: var(--success-text); }
+.status-rejected, .badge-occupied { background-color: var(--danger-bg); color: var(--danger-text); }
+
+.prop-pill {
+    background-color: #f1f5f9;
+    color: var(--text-secondary);
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+/* Алерты */
+.alert {
+    padding: 12px 18px;
+    font-size: 13px;
+    margin-bottom: 20px;
+    border-radius: 6px;
+    font-weight: 500;
+}
+.alert-success {
+    background-color: var(--success-bg);
+    color: var(--success-text);
+    border: 1px solid var(--success-border);
+}
+.alert-error {
+    background-color: var(--danger-bg);
+    color: var(--danger-text);
+    border: 1px solid var(--danger-border);
+}
+
+/* ==========================================================================
+   Дополнительные поля форм (textarea, date/time, email, tel)
+   ========================================================================== */
+
+textarea,
+input[type="email"],
+input[type="tel"],
+input[type="date"],
+input[type="datetime-local"],
+input[type="time"],
+input[type="url"] {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    font-size: 13px;
+    font-family: inherit;
+    box-sizing: border-box;
+    background-color: #ffffff;
+    color: var(--text-primary);
+    outline: none;
+    transition: border-color 0.15s ease;
+}
+
+textarea {
+    min-height: 90px;
+    resize: vertical;
+    line-height: 1.45;
+}
+
+textarea:focus,
+input[type="email"]:focus,
+input[type="tel"]:focus,
+input[type="date"]:focus,
+input[type="datetime-local"]:focus,
+input[type="time"]:focus,
+input[type="url"]:focus {
+    border-color: var(--brand-accent);
+}
+
+textarea:disabled,
+input[type="email"]:disabled,
+input[type="tel"]:disabled,
+input[type="date"]:disabled,
+input[type="datetime-local"]:disabled {
+    background-color: var(--color-slate-100);
+    cursor: not-allowed;
+    color: var(--color-slate-500);
+}
+
+/* Инпут-подсказка / вспомогательный текст под полем */
+.field-hint {
+    display: block;
+    margin-top: 4px;
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+/* Обязательное поле — красная звёздочка */
+.required::after {
+    content: " *";
+    color: #dc2626;
+    font-weight: 700;
+}

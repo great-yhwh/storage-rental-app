@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Ошибка</title>
+</head>
+<body style="font-family: system-ui; padding: 40px; max-width: 800px; margin: 0 auto;">
+<h1>Что-то пошло не так</h1>
+<p>Статус: <b th:text="${status}">500</b></p>
+<p>Тип: <b th:text="${error}">Internal Server Error</b></p>
+<p th:if="${message}">Сообщение: <span th:text="${message}"></span></p>
+<pre th:if="${trace}"
+     style="background: #f1f5f9; padding: 16px; border-radius: 6px; overflow: auto;
+                font-size: 12px; max-height: 500px;"
+     th:text="${trace}"></pre>
+<p><a th:href="@{/admin/requests}">← На главную</a></p>
+</body>
+</html>

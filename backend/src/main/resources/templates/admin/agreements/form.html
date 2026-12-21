@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/base :: layout('Договор аренды', 'agreements', null, ~{::content})}">
+<body>
+<div th:fragment="content">
+
+    <div class="admin-module form-module-narrow">
+        <h2 class="module-title" th:text="${agreement.id != null} ? 'Редактирование договора' : 'Новый договор аренды'">Договор</h2>
+
+        <form th:action="@{/admin/agreements/save}" method="post">
+            <input type="hidden" name="id" th:value="${agreement.id}" />
+
+            <div th:replace="~{admin/fragments/ui :: input('Номер договора', 'number', ${agreement.number}, 'text', true, 'AGR-2025-01')}"></div>
+
+            <div th:replace="~{admin/fragments/ui :: select('Клиент', 'clientId', ${agreement.client?.id}, ${clients}, 'id', 'phone', true, '-- Выберите клиента --')}"></div>
+            <div th:replace="~{admin/fragments/ui :: select('Бокс/Кладовка', 'unitId', ${agreement.storageUnit?.id}, ${units}, 'id', 'number', true, '-- Выберите бокс --')}"></div>
+            <div th:replace="~{admin/fragments/ui :: input('Статус договора (ACTIVE, CLOSED, PENDING)', 'status', ${agreement.status ?: 'ACTIVE'}, 'text', true, 'ACTIVE')}"></div>
+
+            <div class="form-group">
+                <label class="form-label" for="startDateStr">Дата начала действия</label>
+                <input type="datetime-local" class="form-control" id="startDateStr" name="startDateStr"
+                       th:value="${agreement.startDate != null ? #temporals.format(agreement.startDate, 'yyyy-MM-dd''T''HH:mm') : ''}" />
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="endDateStr">Дата окончания (оставьте пустым для бессрочного)</label>
+                <input type="datetime-local" class="form-control" id="endDateStr" name="endDateStr"
+                       th:value="${agreement.endDate != null ? #temporals.format(agreement.endDate, 'yyyy-MM-dd''T''HH:mm') : ''}" />
+            </div>
+
+            <div class="form-actions-bar">
+                <button type="submit" class="btn btn-primary">Сохранить</button>
+                <a th:href="@{/admin/agreements}" class="btn btn-outline-secondary">Отмена</a>
+            </div>
+        </form>
+    </div>
+
+</div>
+</body>
+</html>

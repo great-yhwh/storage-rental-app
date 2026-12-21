@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru"
+      th:replace="~{admin/base :: layout(~{::title}, 'units', ~{::#page-breadcrumbs}, ~{::#page-content})}">
+<head>
+    <title th:text="'Карточка кладовки ' + ${unit.number}">Карточка кладовки</title>
+</head>
+<body>
+
+<div id="page-breadcrumbs">
+    <a th:href="@{/admin/units}">Кладовки</a> &rsaquo;
+    <span th:text="'Бокс ' + ${unit.number}">A-101</span>
+</div>
+
+<div id="page-content">
+    <form th:action="@{/admin/units/{id}/save(id=${unit.id})}" method="post">
+        <div class="module">
+            <h2 th:text="'Параметры бокса: ' + ${unit.number}">Параметры бокса: A-101</h2>
+            <div class="form-content">
+                <div class="field-grid">
+                    <div class="form-group">
+                        <label for="number">Номер бокса:</label>
+                        <input type="text" id="number" name="number" th:value="${unit.number}" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="area">Площадь (м²):</label>
+                        <input type="number" step="1" min="1" id="area" name="area" th:value="${unit.area}" required>
+                    </div>
+                </div>
+
+                <div class="form-group form-group-spaced">
+                    <label for="addressId">Адрес склада (Комплекс):</label>
+                    <select id="addressId" name="addressId">
+                        <option th:each="a : ${addresses}"
+                                th:value="${a.id}"
+                                th:text="${a.street + (a.block != null ? ', ' + a.block : '')}"
+                                th:selected="${unit.address != null and unit.address.id == a.id}">
+                        </option>
+                    </select>
+                </div>
+
+                <div class="form-group form-group-spaced">
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="isPublished" value="true" th:checked="${unit.isPublished == true}">
+                        Опубликован в приложении (Свободен для аренды)
+                    </label>
+                </div>
+            </div>
+
+            <div class="submit-row">
+                <div>
+                    <a th:href="@{/admin/units}" class="link-id">‹ Назад к списку</a>
+                    <span th:if="${unit.address != null}" class="link-nav-right">
+                        <a th:href="@{/admin/addresses/{id}(id=${unit.address.id})}" class="link-id">
+                            Перейти в карточку адреса (фото здания)
+                        </a>
+                    </span>
+                </div>
+                <button type="submit" class="btn btn-submit">Сохранить параметры</button>
+            </div>
+        </div>
+    </form>
+
+    <div class="module">
+        <h2>Фотографии бокса (внутри)</h2>
+        <div class="form-content">
+            <div th:if="${#lists.isEmpty(unit.media)}" class="text-muted-box">
+                Фотографий самого бокса пока нет.
+            </div>
+
+            <div class="media-gallery" th:if="${!#lists.isEmpty(unit.media)}">
+                <div class="media-card" th:each="m : ${unit.media}">
+                    <a th:href="${m.fileUrl}" target="_blank">
+                        <img th:src="${m.fileUrl}" alt="Фото бокса">
+                    </a>
+                    <div class="media-card-actions">
+                        <form th:action="@{/admin/units/{unitId}/media/{mediaId}/delete(unitId=${unit.id}, mediaId=${m.id})}" method="post">
+                            <button type="submit" class="btn btn-red" onclick="return confirm('Удалить фото бокса?');">✕ Удалить</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <form th:action="@{/admin/units/{id}/upload-media(id=${unit.id})}" method="post" enctype="multipart/form-data" class="upload-box">
+                <input type="file" name="file" accept="image/*" required>
+                <button type="submit" class="btn btn-toggle">+ Загрузить фото бокса</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

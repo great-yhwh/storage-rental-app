@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/base :: layout('Справочники', 'dictionaries', null, ~{::content})}">
+<body>
+<div th:fragment="content">
+
+  <div class="header-action-group">
+    <div>
+      <h1 class="page-title">Справочники системы</h1>
+      <p class="text-muted">Периоды тарификации, каналы коммуникации, типы и статусы заявок</p>
+    </div>
+  </div>
+
+  <div class="grid-2-col">
+    <!-- Периоды -->
+    <div class="admin-module">
+      <h3 class="module-title">Периоды тарифов (Месяцы)</h3>
+      <form th:action="@{/admin/dictionaries/periods/save}" method="post" class="inline-add-bar">
+        <input type="text" name="month" class="form-control" placeholder="Номер месяца (01..12)" required maxlength="2" />
+        <button type="submit" class="btn btn-primary">+ Добавить</button>
+      </form>
+
+      <table class="admin-table">
+        <thead>
+        <tr>
+          <th>ID</th>
+          <th>Месяц</th>
+          <th>Действие</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="p : ${periods}">
+          <td th:text="${p.id}">1</td>
+          <td><strong th:text="${p.month}">01</strong></td>
+          <td>
+            <div th:replace="~{admin/fragments/ui :: deleteButton('/admin/dictionaries/periods/' + ${p.id} + '/delete', 'Удалить период?')}"></div>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Каналы привлечения -->
+    <div class="admin-module">
+      <h3 class="module-title">Каналы привлечения</h3>
+      <form th:action="@{/admin/dictionaries/channels/save}" method="post" class="inline-add-bar">
+        <input type="text" name="name" class="form-control" placeholder="Название" required />
+        <button type="submit" class="btn btn-primary">+ Добавить</button>
+      </form>
+
+      <table class="admin-table">
+        <thead>
+        <tr>
+          <th>ID</th>
+          <th>Канал</th>
+          <th>Действие</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="ch : ${channels}">
+          <td th:text="${ch.id}">1</td>
+          <td><strong th:text="${ch.name}">APP</strong></td>
+          <td>
+            <div th:replace="~{admin/fragments/ui :: deleteButton('/admin/dictionaries/channels/' + ${ch.id} + '/delete', 'Удалить канал?')}"></div>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

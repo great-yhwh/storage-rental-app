@@ -1,0 +1,10 @@
+target/
+.git/
+.idea/
+*.iml
+HELP.md
+mvnw
+mvnw.cmd
+.mvn
+allure-results
+.allure

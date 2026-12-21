@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/base :: layout('Клиенты', 'clients', null, ~{::content})}">
+<body>
+<div th:fragment="content">
+
+    <div th:replace="~{admin/fragments/ui :: pageHeader('Клиенты сервиса', 'База арендаторов и контактные данные', '/admin/clients/new', '+ Добавить клиента')}"></div>
+
+    <div class="admin-module">
+        <table class="admin-table">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>ФИО</th>
+                <th>Телефон</th>
+                <th>Email</th>
+                <th>Канал</th>
+                <th>Дата регистрации</th>
+                <th>Действия</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="client : ${clients}">
+                <td th:text="${client.id}">1</td>
+                <td>
+                    <strong th:text="${(client.lastName ?: '') + ' ' + (client.firstName ?: '') + ' ' + (client.middleName ?: '')}">Иванов Иван</strong>
+                </td>
+                <td><code th:text="${client.phone}">+79990001122</code></td>
+                <td th:text="${client.email ?: '—'}">user@example.com</td>
+                <td>
+                    <span th:if="${client.channelId}" class="badge badge-secondary" th:text="${client.channelId}">APP</span>
+                    <span th:unless="${client.channelId}" class="text-muted">—</span>
+                </td>
+                <td th:text="${client.registeredAt != null ? #temporals.format(client.registeredAt, 'dd.MM.yyyy HH:mm') : '—'}">01.01.2025</td>
+                <td class="table-actions">
+                    <a th:href="@{'/admin/clients/' + ${client.id} + '/edit'}" class="btn btn-sm btn-outline-primary">Изменить</a>
+                    <div th:replace="~{admin/fragments/ui :: deleteButton('/admin/clients/' + ${client.id} + '/delete', 'Удалить клиента?')}"></div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+</div>
+</body>
+</html>
