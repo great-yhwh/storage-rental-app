@@ -151,6 +151,7 @@ jobs:
           host: ${{ secrets.VM_HOST }}
           username: ${{ secrets.VM_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
+          passphrase: ${{ secrets.SSH_PASSPHRASE }} # ВОТ ЭТА СТРОКА
           script_stop: true
           script: |
             echo "=== Connecting to server ==="
