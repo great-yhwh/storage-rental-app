@@ -78,7 +78,7 @@ jobs:
           ADMIN_DEFAULT_USERNAME: admin
           ADMIN_DEFAULT_PASSWORD: admin_secret
         run: |
-          mvn clean verify
+          mvn clean verify -Dallure.results.directory=target/allure-results
 
       # Выгрузка результатов тестов для генератора отчета
       - name: Upload Allure Results Artifact
@@ -86,7 +86,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: allure-results-backend
-          path: backend/target/allure-results
+          path: |
+            backend/target/allure-results
+            backend/allure-results
           if-no-files-found: warn
 
   # 2. СБОРКА И ПУШ В DOCKER HUB
@@ -158,9 +160,12 @@ jobs:
       - name: Prepare results folder
         run: |
           mkdir -p allure-results-combined
-          cp -r allure-results-raw/* allure-results-combined/ 2>/dev/null || true
-          echo "Total files in allure-results:"
-          ls -1 allure-results-combined | wc -l
+          if [ -d "allure-results-raw" ]; then
+            find allure-results-raw -type f -exec cp {} allure-results-combined/ \;
+          fi
+          echo "=== Found result files ==="
+          ls -la allure-results-combined/
+          echo "Total result files: $(find allure-results-combined -type f | wc -l)"
 
       # Подтягиваем историю прошлых отчётов из ветки gh-pages
       - name: Load Allure history
