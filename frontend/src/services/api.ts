@@ -2,8 +2,12 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import {API_BASE_URL} from '../config/constants';
 
-// Вычисляем базовый хост сервера (убираем префикс /api/v1), чтобы статика /uploads/... открывалась корректно
-export const SERVER_BASE_URL = API_BASE_URL.replace(/\/api(\/v\d+)?\/?$/, '');
+// 1. Нормализуем API_BASE_URL (убираем возможный завершающий слэш)
+const CLEAN_API_URL = (API_BASE_URL || '').trim().replace(/\/+$/, '');
+
+// 2. Вычисляем базовый хост сервера (убираем /api/v1 или /api), чтобы статика /uploads/... открывалась корректно
+export const SERVER_BASE_URL = CLEAN_API_URL.replace(/\/api(\/v\d+)?\/?$/, '');
+
 /**
  * Преобразует относительный путь медиафайла (/uploads/...) в полный URL
  */
@@ -16,31 +20,90 @@ export function getFullImageUrl(path?: string | null): string | null {
   return `${SERVER_BASE_URL}${normalizedPath}`;
 }
 
+/**
+ * Формирование заголовков запроса
+ */
 async function getHeaders(): Promise<Record<string, string>> {
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
+    Accept: 'application/json',
   };
-  const token = await AsyncStorage.getItem('token');
-  if (token) {
-    headers.Authorization = `Bearer ${token}`;
+  try {
+    const token = await AsyncStorage.getItem('token');
+    if (token) {
+      headers.Authorization = `Bearer ${token}`;
+    }
+  } catch (e) {
+    console.warn('[API] Failed to get token from AsyncStorage', e);
   }
   return headers;
 }
 
+/**
+ * Базовая функция выполнения запросов с безопасной обработкой ошибок
+ */
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const headers = await getHeaders();
-  const res = await fetch(`${API_BASE_URL}${path}`, {
-    ...options,
-    headers: {...headers, ...(options.headers as Record<string, string>)},
-  });
-  const data = await res.json();
-  if (!res.ok) {
-    throw new Error(data.error ?? `HTTP ${res.status}`);
+
+  // Аккуратная склейка URL без двойных слэшей
+  const cleanPath = path.startsWith('/') ? path : `/${path}`;
+  const fullUrl = `${CLEAN_API_URL}${cleanPath}`;
+
+  let res: Response;
+  try {
+    res = await fetch(fullUrl, {
+      ...options,
+      headers: {...headers, ...(options.headers as Record<string, string>)},
+    });
+  } catch (networkError: any) {
+    console.error(`[API Network Error] URL: ${fullUrl}`, networkError);
+    throw new Error(
+      `Ошибка сети при обращении к ${fullUrl}: ${networkError?.message || 'Сервер недоступен'}`,
+    );
   }
+
+  // Если сервер вернул 204 No Content
+  if (res.status === 204) {
+    return {} as T;
+  }
+
+  // Безопасное чтение ответа (может быть JSON, а может быть HTML/Text)
+  const contentType = res.headers.get('content-type') || '';
+  let data: any;
+
+  if (contentType.includes('application/json')) {
+    try {
+      data = await res.json();
+    } catch {
+      data = await res.text();
+    }
+  } else {
+    data = await res.text();
+  }
+
+  // Обработка ошибок бэкенда (Spring Boot format: message, error, errors)
+  if (!res.ok) {
+    let errorMessage = `HTTP ${res.status}`;
+
+    if (typeof data === 'object' && data !== null) {
+      if (Array.isArray(data.errors) && data.errors.length > 0) {
+        errorMessage = data.errors.map((e: any) => e.defaultMessage || e).join(', ');
+      } else {
+        errorMessage = data.message || data.error || errorMessage;
+      }
+    } else if (typeof data === 'string' && data.trim().length > 0) {
+      errorMessage = data.length > 200 ? `HTTP ${res.status} Error` : data;
+    }
+
+    throw new Error(errorMessage);
+  }
+
   return data as T;
 }
 
-// ===== Auth =====
+// ==========================================
+// ===== 1. Аутентификация (Auth) =====
+// ==========================================
 
 export interface AuthResponse {
   token: string;
@@ -83,7 +146,9 @@ export function updateProfile(data: {
   });
 }
 
-// ===== Профиль =====
+// ==========================================
+// ===== 2. Профиль клиента =====
+// ==========================================
 
 export interface ClientProfile {
   id: number;
@@ -98,14 +163,18 @@ export function getMe() {
   return request<ClientProfile>('/clients/me');
 }
 
-// ===== Медиа =====
+// ==========================================
+// ===== 3. Медиа / Фотографии =====
+// ==========================================
 
 export interface MediaItem {
   id?: number;
   fileUrl: string;
 }
 
-// ===== Склад и Адреса =====
+// ==========================================
+// ===== 4. Склады и Адреса =====
+// ==========================================
 
 export interface Address {
   id: number;
@@ -129,7 +198,13 @@ export function getAvailableUnits() {
   return request<StorageUnit[]>('/storage/available');
 }
 
-// ===== Заявки / Бронирования =====
+export function getStorageUnit(id: number) {
+  return request<StorageUnit>(`/storage/units/${id}`);
+}
+
+// ==========================================
+// ===== 5. Заявки / Бронирования =====
+// ==========================================
 
 export interface CreateRentalRequestPayload {
   unitId: number;
@@ -165,8 +240,4 @@ export interface MyRequest {
 
 export function getMyRequests() {
   return request<MyRequest[]>('/storage/my-requests');
-}
-
-export function getStorageUnit(id: number) {
-  return request<StorageUnit>(`/storage/units/${id}`);
 }
