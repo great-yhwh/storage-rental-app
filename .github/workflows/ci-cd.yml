@@ -1,0 +1,197 @@
+name: Storage Rental CI/CD & Allure Report
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
+
+# Права для публикации Allure отчёта в ветку gh-pages
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+env:
+  # Название репозитория на Docker Hub (будет: username/storage-rental-backend)
+  IMAGE_NAME: storage-rental-backend
+
+jobs:
+  # 1. ТЕСТЫ БЭКЕНДА + SPOTLESS + COVERAGE + ALLURE
+  test-backend:
+    name: Backend Tests, Coverage & Allure
+    runs-on: ubuntu-latest
+
+    # окружение для прогона тестов
+    services:
+      postgres:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_DB: storage_rental
+          POSTGRES_USER: storage
+          POSTGRES_PASSWORD: storage_secret
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      # Проверка Google Java Format
+      - name: Spotless Check
+        working-directory: backend
+        run: mvn spotless:check
+
+      # Запуск JUnit 5 + JaCoCo + Allure
+      - name: Run Tests & Verification
+        working-directory: backend
+        env:
+          SPRING_PROFILES_ACTIVE: test
+          POSTGRES_DB: storage_rental
+          POSTGRES_USER: storage
+          POSTGRES_PASSWORD: storage_secret
+          REDIS_PORT: 6379
+          JWT_SECRET: dGVzdC1zZWNyZXQta2V5LWZvci1naXRodWItYWN0aW9ucy10ZXN0aW5nMTIzNDU2Nzg5MA==
+          JWT_EXPIRATION: 86400000
+          ADMIN_DEFAULT_USERNAME: admin
+          ADMIN_DEFAULT_PASSWORD: admin_secret
+        run: |
+          mvn clean verify
+
+      # Выгрузка результатов тестов для генератора отчета
+      - name: Upload Allure Results Artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-results-backend
+          path: backend/target/allure-results
+          if-no-files-found: warn
+
+  # 2. СБОРКА И ПУШ В DOCKER HUB
+  docker-build-push:
+    name: Build & Push to Docker Hub
+    needs: test-backend
+    # Пушим только при merge/push в main или master
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      # Логин в Docker Hub
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      # Формирование тегов
+      - name: Extract Docker metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ secrets.DOCKERHUB_USERNAME }}/${{ env.IMAGE_NAME }}
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=sha,format=short,prefix=
+            type=ref,event=branch
+
+      # Сборка и отправка образа в Docker Hub
+      - name: Build and Push Docker image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./backend
+          file: ./backend/Dockerfile
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          # Кэширование слоёв Maven/Docker прямо в GitHub Actions для быстрого билда
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  # 3. ГЕНЕРАЦИЯ И ПУБЛИКАЦИЯ ALLURE ОТЧЁТА
+  allure-report:
+    name: Generate & Publish Allure Report
+    needs: test-backend
+    if: always() # Запускается ВСЕГДА, даже при падении тестов
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download Allure Results
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: allure-results-backend
+          path: allure-results-raw
+
+      - name: Prepare results folder
+        run: |
+          mkdir -p allure-results-combined
+          cp -r allure-results-raw/* allure-results-combined/ 2>/dev/null || true
+          echo "Total files in allure-results:"
+          ls -1 allure-results-combined | wc -l
+
+      # Подтягиваем историю прошлых отчётов из ветки gh-pages
+      - name: Load Allure history
+        uses: actions/checkout@v4
+        if: always()
+        continue-on-error: true
+        with:
+          ref: gh-pages
+          path: gh-pages-history
+
+      - name: Build Allure report
+        uses: simple-elf/allure-report-action@v1.15
+        if: always()
+        with:
+          gh_pages: gh-pages-history
+          allure_results: allure-results-combined
+          allure_history: allure-history
+
+      - name: Verify allure-history contents
+        if: always()
+        run: |
+          echo "=== Files in allure-history ==="
+          ls -la allure-history/ || true
+          test -f allure-history/index.html && echo "index.html FOUND" || echo "index.html MISSING"
+
+      # Публикация отчета в GitHub Pages
+      - name: Publish to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        if: always()
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: allure-history
+          keep_files: true
