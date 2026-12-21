@@ -1,4 +1,4 @@
-# Storage Rental App
+# Аренда кладовок 
 
 Сервис аренды кладовок: **backend** на Spring Boot + **мобильный клиент** на React Native + **веб-панель администратора** (Thymeleaf).
 
