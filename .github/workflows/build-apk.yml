@@ -53,10 +53,12 @@ jobs:
       - name: Inject Environment Variables
         working-directory: frontend
         run: |
-          echo "API_BASE_URL=${{ secrets.API_BASE_URL }}" > .env
-          echo "WS_URL=${{ secrets.WS_URL }}" >> .env
-          echo "SUPPORT_PHONE='${{ secrets.SUPPORT_PHONE }}'" >> .env
-          echo "=== Generated .env ==="
+          cat <<EOF > .env
+          API_BASE_URL=${{ secrets.API_BASE_URL }}
+          WS_URL=${{ secrets.WS_URL }}
+          SUPPORT_PHONE=${{ secrets.SUPPORT_PHONE }}
+          EOF
+          echo "=== Generated frontend/.env ==="
           cat .env
 
       # 5. Автоматическое принятие лицензий Android SDK
