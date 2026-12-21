@@ -73,10 +73,13 @@ jobs:
         working-directory: frontend/android
         run: |
           chmod +x gradlew
+          # Удаляем локальные пути к Java, если они случайно остались в файлах
+          sed -i '/org.gradle.java.home/d' gradle.properties || true
+
           if [ "${{ github.event.inputs.build_type }}" == "debug" ]; then
-            ./gradlew assembleDebug --no-daemon
+            ./gradlew assembleDebug -Dorg.gradle.java.home=$JAVA_HOME --no-daemon
           else
-            ./gradlew assembleRelease --no-daemon || ./gradlew assembleDebug --no-daemon
+            ./gradlew assembleRelease -Dorg.gradle.java.home=$JAVA_HOME --no-daemon || ./gradlew assembleDebug -Dorg.gradle.java.home=$JAVA_HOME --no-daemon
           fi
 
       # 8. Копирование готового APK в отдельную папку
