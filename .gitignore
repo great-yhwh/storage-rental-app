@@ -98,3 +98,33 @@ yarn-error.log
 !.yarn/releases
 !.yarn/sdks
 !.yarn/versions
+terraform.tfvars
+***/terraform/.terraform/
+# ==========================================
+# Terraform
+# ==========================================
+# Локальные директории и плагины
+**/.terraform/
+.terraform/
+
+# Файлы состояния (СОДЕРЖАТ ПАРОЛИ И СЕКРЕТЫ)
+*.tfstate
+*.tfstate.*
+*.tfstate.backup
+
+# Файлы с вашими переменными и секретами
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+
+# Ключи сервисных аккаунтов Яндекс/SSH
+infra/terraform/key.json
+infra/terraform/*.json
+
+# Логи падений и переопределения
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json

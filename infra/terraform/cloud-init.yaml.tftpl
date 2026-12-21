@@ -1,0 +1,83 @@
+#cloud-config
+package_update: true
+package_upgrade: false
+
+packages:
+  - apt-transport-https
+  - ca-certificates
+  - curl
+  - gnupg
+  - lsb-release
+
+write_files:
+  - path: /opt/storage-app/docker-compose.yml
+    permissions: '0644'
+    content: |
+      version: '3.8'
+
+      services:
+        postgres:
+          image: postgres:15-alpine
+          container_name: storage_postgres
+          restart: always
+          environment:
+            POSTGRES_DB: storage_rental
+            POSTGRES_USER: storage
+            POSTGRES_PASSWORD: ${postgres_password}
+          volumes:
+            - pgdata:/var/lib/postgresql/data
+          networks:
+            - storage-network
+
+        redis:
+          image: redis:7-alpine
+          container_name: storage_redis
+          restart: always
+          command: redis-server --appendonly yes
+          volumes:
+            - redisdata:/data
+          networks:
+            - storage-network
+
+        backend:
+          image: ${dockerhub_username}/storage-rental-backend:latest
+          container_name: storage_backend
+          restart: always
+          depends_on:
+            - postgres
+            - redis
+          environment:
+            SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/storage_rental
+            SPRING_DATASOURCE_USERNAME: storage
+            SPRING_DATASOURCE_PASSWORD: ${postgres_password}
+            SPRING_DATA_REDIS_HOST: redis
+            SPRING_DATA_REDIS_PORT: 6379
+            JWT_SECRET: ${jwt_secret}
+            JWT_EXPIRATION: 86400000
+            ADMIN_DEFAULT_USERNAME: admin
+            ADMIN_DEFAULT_PASSWORD: ${admin_password}
+          networks:
+            - storage-network
+          ports:
+            - "80:8080"
+
+      networks:
+        storage-network:
+          driver: bridge
+
+      volumes:
+        pgdata:
+        redisdata:
+
+runcmd:
+  # 1. Установка Docker
+  - curl -fsSL https://get.docker.com -o /tmp/get-docker.sh
+  - sh /tmp/get-docker.sh
+  - systemctl enable --now docker
+
+  # 2. Безопасная авторизация в Docker Hub для приватных образов
+  - echo "${dockerhub_token}" | docker login -u "${dockerhub_username}" --password-stdin
+
+  # 3. Загрузка и старт контейнеров
+  - cd /opt/storage-app && docker compose pull
+  - cd /opt/storage-app && docker compose up -d
